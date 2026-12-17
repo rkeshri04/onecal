@@ -1,0 +1,92 @@
+{
+ "events": [
+  {
+   "id": "401873136",
+   "date": "2026-12-20T21:25Z",
+   "season": {
+    "type": 2
+   },
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "links": [
+    {
+     "href": "https://www.espn.com/nfl/game/_/gameId/401873136/cowboys-rams"
+    }
+   ],
+   "competitions": [
+    {
+     "timeValid": true,
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "CBS"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "shortDisplayName": "Rams"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "shortDisplayName": "Cowboys"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401873138",
+   "date": "2026-12-21T01:20Z",
+   "season": {
+    "type": 2
+   },
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "links": [
+    {
+     "href": "https://www.espn.com/nfl/game/_/gameId/401873138/lions-vikings"
+    }
+   ],
+   "competitions": [
+    {
+     "timeValid": true,
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "NBC"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "shortDisplayName": "Vikings"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "shortDisplayName": "Lions"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

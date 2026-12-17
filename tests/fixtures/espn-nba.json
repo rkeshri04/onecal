@@ -1,0 +1,99 @@
+{
+ "events": [
+  {
+   "id": "401910149",
+   "date": "2026-12-20T20:00Z",
+   "season": {
+    "type": 2
+   },
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "links": [
+    {
+     "href": "https://www.espn.com/nba/game/_/gameId/401910149/wizards-nets"
+    }
+   ],
+   "competitions": [
+    {
+     "timeValid": true,
+     "broadcasts": [
+      {
+       "market": "away",
+       "names": [
+        "NBA League Pass",
+        "MNMT"
+       ]
+      },
+      {
+       "market": "home",
+       "names": [
+        "DAZN (YES)"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "shortDisplayName": "Nets"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "shortDisplayName": "Wizards"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401910150",
+   "date": "2026-12-20T20:30Z",
+   "season": {
+    "type": 2
+   },
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "links": [
+    {
+     "href": "https://www.espn.com/nba/game/_/gameId/401910150/rockets-raptors"
+    }
+   ],
+   "competitions": [
+    {
+     "timeValid": true,
+     "broadcasts": [
+      {
+       "market": "away",
+       "names": [
+        "NBA League Pass"
+       ]
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "shortDisplayName": "Raptors"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "shortDisplayName": "Rockets"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

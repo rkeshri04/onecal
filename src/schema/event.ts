@@ -1,39 +1,63 @@
-/** The normalized event every data source produces. All instants are UTC ISO strings. */
-export type Category = 'sports' | 'econ' | 'launch' | 'motorsport' | 'earnings';
+/**
+ * The normalized event every data source produces. All instants are UTC ISO strings.
+ * The client imports only the types from here, so zod stays out of the page bundle.
+ */
+import { z } from 'zod';
 
-export type TimePrecision = 'exact' | 'hour' | 'day' | 'tbd';
+const utc = z.iso.datetime();
+const link = z.url({ protocol: /^https?$/ });
+const timePrecision = z.enum(['exact', 'hour', 'day', 'tbd']);
 
-interface Meta {
-  sports: { channel?: string };
-  econ: { impact: 'high' | 'medium' | 'low'; previous?: string };
-  launch: { vehicle: string; pad?: string };
-  motorsport: { session: string };
-  earnings: { ticker: string; when: 'bmo' | 'amc' };
-}
-
-interface BaseEvent {
-  id: string;
+const base = {
+  id: z.string().min(1),
   /** League or agency, e.g. "NBA" or "BLS". Clusters group on it. */
-  subcategory: string;
-  title: string;
-  start_utc: string;
-  end_utc?: string;
-  time_precision: TimePrecision;
+  subcategory: z.string().min(1),
+  title: z.string().min(1),
+  start_utc: utc,
+  end_utc: utc.optional(),
+  time_precision: timePrecision,
   /** 0–100, set by the source adapter. */
-  importance_base: number;
+  importance_base: z.number().min(0).max(100),
   /** Teams or tickers. */
-  entities: string[];
-  links: { watch?: string; source?: string };
-  source: string;
-  fetched_at: string;
-}
+  entities: z.array(z.string().min(1)),
+  links: z.object({ watch: link.optional(), source: link.optional() }),
+  source: z.string().min(1),
+  fetched_at: utc,
+};
 
-export type OneCalEvent = {
-  [C in Category]: BaseEvent & { category: C; meta: Meta[C] };
-}[Category];
+const variant = <C extends string, M extends z.ZodRawShape>(category: C, meta: M) =>
+  z.object({ ...base, category: z.literal(category), meta: z.object(meta) });
+
+export const eventSchema = z.discriminatedUnion('category', [
+  variant('sports', { channel: z.string().optional() }),
+  variant('econ', { impact: z.enum(['high', 'medium', 'low']), previous: z.string().optional() }),
+  variant('launch', { vehicle: z.string(), pad: z.string().optional() }),
+  variant('motorsport', { session: z.string() }),
+  variant('earnings', { ticker: z.string(), when: z.enum(['bmo', 'amc']) }),
+]);
+
+export type OneCalEvent = z.infer<typeof eventSchema>;
+export type Category = OneCalEvent['category'];
+export type TimePrecision = z.infer<typeof timePrecision>;
 
 export interface EventFile {
   /** Local calendar date that the fixtures treat as "today", YYYY-MM-DD. */
   anchor: string;
+  events: OneCalEvent[];
+}
+
+export interface SourceStatus {
+  id: string;
+  /** True when the last run failed and the events are from an earlier one. */
+  stale: boolean;
+  /** Last successful fetch, or null if there has never been one. */
+  fetched_at: string | null;
+  count: number;
+}
+
+/** `data/events.json`, written by the scheduled fetch. */
+export interface DataFile {
+  generated_at: string;
+  sources: SourceStatus[];
   events: OneCalEvent[];
 }

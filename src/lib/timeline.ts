@@ -1,4 +1,5 @@
 import type { Category } from '../schema/event.ts';
+import { DURATION_MINUTES } from './durations.ts';
 import type { Ranked } from './rank.ts';
 
 export interface Cluster {
@@ -29,8 +30,6 @@ export interface Timeline {
 const MIN_CLUSTER = 3;
 /** League rows per category in one part of the day; the other leagues share a row. */
 const LEAGUE_ROWS = 2;
-/** How long an event stays current when its source gives no end time. */
-const DURATION_MINUTES: Record<Category, number> = { sports: 180, motorsport: 120, launch: 30, econ: 15, earnings: 15 };
 
 export const partOfDay = (ms: number): Part => {
   const h = new Date(ms).getHours();

@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev --host",
+    "fetch-events": "node scripts/fetch.ts",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
@@ -16,7 +17,8 @@
     "@astrojs/preact": "^6.1.7",
     "@fontsource/schibsted-grotesk": "^5.3.1",
     "astro": "^7.5.2",
-    "preact": "^11.3.0"
+    "preact": "^11.3.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

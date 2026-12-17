@@ -1,0 +1,78 @@
+{
+ "events": [
+  {
+   "id": "401878737",
+   "date": "2026-12-26T12:30Z",
+   "season": {
+    "type": 14308
+   },
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "links": [
+    {
+     "href": "https://www.espn.com/soccer/match/_/gameId/401878737/leeds-united-aston-villa"
+    }
+   ],
+   "competitions": [
+    {
+     "timeValid": true,
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "shortDisplayName": "Aston Villa"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "shortDisplayName": "Leeds"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879197",
+   "date": "2026-12-26T15:00Z",
+   "season": {
+    "type": 14308
+   },
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "links": [
+    {
+     "href": "https://www.espn.com/soccer/match/_/gameId/401879197/sunderland-everton"
+    }
+   ],
+   "competitions": [
+    {
+     "timeValid": true,
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "shortDisplayName": "Everton"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "shortDisplayName": "Sunderland"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
