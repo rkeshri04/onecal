@@ -1,0 +1,305 @@
+{
+  "econ": {
+    "BLS": [
+      ["08:30", "Jobs report", 94, "high", "Unemployment was 4.1% last month"],
+      ["10:00", "Job openings", 55, "medium", "7.4 million last month"]
+    ],
+    "BEA": [
+      ["08:30", "Trade balance", 50, "medium", "$58B deficit last month"]
+    ],
+    "Census": [
+      ["08:30", "Retail sales", 64, "medium", "Up 0.4% last month"],
+      ["10:00", "Business inventories", 36, "low", "Up 0.1% last month"]
+    ],
+    "FOMC": [
+      ["15:00", "Fed minutes", 66, "medium"]
+    ]
+  },
+  "motorsport": {
+    "F1": [
+      ["08:00", "Abu Dhabi Grand Prix", 86, "Race"]
+    ],
+    "WEC": [
+      ["05:00", "8 Hours of Bahrain", 48, "Race"]
+    ],
+    "Formula E": [
+      ["11:00", "Jeddah E-Prix", 44, "Race"]
+    ],
+    "WRC": [
+      ["07:00", "Rally Japan", 38, "Power stage"]
+    ]
+  },
+  "launch": {
+    "Rocket Lab": [
+      ["05:40", "Electron rideshare", 42, "Electron", "Mahia", "https://rocketlabusa.com"]
+    ],
+    "SpaceX": [
+      ["11:12", "Starlink batch", 40, "Falcon 9", "Cape Canaveral", "https://www.spacex.com/launches"],
+      ["19:30", "Starship flight 12", 82, "Starship", "Starbase", "https://www.spacex.com/launches"]
+    ],
+    "Blue Origin": [
+      ["14:45", "ESCAPADE follow-up", 54, "New Glenn", "Cape Canaveral", "https://www.blueorigin.com"]
+    ],
+    "CASC": [
+      ["23:30", "Long March 8 cargo", 30, "Long March 8", "Wenchang", null, "tbd"]
+    ]
+  },
+  "sports": {
+    "NFL": [
+      ["09:30", "Jaguars", "Texans", 52, "NFL Network"],
+      ["13:00", "Jets", "Dolphins", 44, "CBS"],
+      ["13:00", "Falcons", "Saints", 44, "CBS"],
+      ["13:00", "Colts", "Titans", 44, "CBS"],
+      ["13:00", "Browns", "Bengals", 44, "CBS"],
+      ["13:00", "Cardinals", "Panthers", 48, "FOX"],
+      ["13:00", "Giants", "Vikings", 48, "FOX"],
+      ["13:00", "Packers", "Bears", 48, "FOX"],
+      ["13:00", "Commanders", "Eagles", 48, "FOX"],
+      ["16:05", "Raiders", "Chargers", 43, "CBS"],
+      ["16:05", "Seahawks", "Rams", 55, "FOX"],
+      ["16:25", "Chiefs", "Bills", 84, "CBS"],
+      ["16:25", "Buccaneers", "49ers", 56, "FOX"],
+      ["20:20", "Ravens", "Steelers", 70, "NBC"]
+    ],
+    "NBA": [
+      ["12:00", "Cavaliers", "Hornets", 30],
+      ["15:30", "Knicks", "Heat", 56, "ABC"],
+      ["18:00", "Nets", "Raptors", 30],
+      ["19:00", "Magic", "Pistons", 34],
+      ["19:00", "Lakers", "Celtics", 72, "ABC"],
+      ["19:30", "Bulls", "Hawks", 32],
+      ["20:00", "Grizzlies", "Pelicans", 30],
+      ["20:00", "Spurs", "Thunder", 54, "Peacock"],
+      ["20:00", "Bucks", "Pacers", 33],
+      ["21:00", "Mavericks", "Suns", 36],
+      ["21:00", "Nuggets", "Jazz", 34],
+      ["21:30", "Wizards", "Trail Blazers", 24],
+      ["22:00", "Rockets", "Warriors", 52, "NBA TV"],
+      ["22:30", "Clippers", "Kings", 30]
+    ],
+    "NHL": [
+      ["13:00", "Penguins", "Flyers", 40, "TNT"],
+      ["15:00", "Red Wings", "Sabres", 34],
+      ["15:00", "Capitals", "Rangers", 34],
+      ["17:00", "Devils", "Islanders", 30],
+      ["17:00", "Hurricanes", "Blue Jackets", 30],
+      ["18:00", "Lightning", "Panthers", 36],
+      ["19:00", "Canadiens", "Bruins", 34],
+      ["19:00", "Stars", "Blues", 34],
+      ["19:00", "Maple Leafs", "Senators", 34],
+      ["20:00", "Jets", "Wild", 28],
+      ["20:00", "Predators", "Mammoth", 28],
+      ["20:30", "Avalanche", "Blackhawks", 34],
+      ["21:00", "Flames", "Canucks", 28],
+      ["21:00", "Ducks", "Sharks", 28],
+      ["22:00", "Oilers", "Kings", 33],
+      ["22:00", "Kraken", "Golden Knights", 33]
+    ],
+    "College basketball": [
+      ["11:00", "Iona", "Siena", 14],
+      ["11:00", "Rider", "Marist", 14],
+      ["11:00", "Colgate", "Army", 14],
+      ["11:00", "Lehigh", "Navy", 14],
+      ["11:00", "Bucknell", "Lafayette", 14],
+      ["11:00", "Holy Cross", "American", 14],
+      ["11:00", "Maine", "Albany", 14],
+      ["11:00", "Stony Brook", "Bryant", 14],
+      ["12:00", "Dayton", "Cincinnati", 18],
+      ["12:00", "Richmond", "Davidson", 18],
+      ["12:00", "Fordham", "La Salle", 18],
+      ["12:00", "Duquesne", "Loyola", 18],
+      ["12:00", "Toledo", "Bowling Green", 18],
+      ["12:00", "Ohio", "Miami (OH)", 18],
+      ["12:00", "Ball State", "Buffalo", 18],
+      ["12:00", "Akron", "Kent State", 18],
+      ["12:00", "Marshall", "Troy", 18],
+      ["12:00", "Xavier", "Marquette", 28, "FS1"],
+      ["13:00", "Kentucky", "Louisville", 34, "CBS"],
+      ["14:00", "Gonzaga", "UCLA", 36, "ESPN"],
+      ["15:00", "Purdue", "Auburn", 34, "CBS"],
+      ["17:00", "Baylor", "Arizona", 30, "ESPN2"],
+      ["19:00", "Duke", "Michigan State", 38, "ESPN"],
+      ["20:00", "BYU", "Creighton", 26, "FS1"],
+      ["13:00", "Furman", "Samford", 15],
+      ["13:00", "Wofford", "Mercer", 15],
+      ["13:00", "Chattanooga", "The Citadel", 15],
+      ["13:00", "Elon", "Drexel", 15],
+      ["13:00", "Monmouth", "Towson", 15],
+      ["13:00", "Hofstra", "Delaware", 15],
+      ["13:00", "Liberty", "Jacksonville State", 15],
+      ["13:00", "UNC Greensboro", "VMI", 15],
+      ["14:00", "Yale", "Vermont", 20],
+      ["14:00", "Princeton", "Rutgers", 20],
+      ["14:00", "Penn", "Villanova", 20],
+      ["14:00", "Harvard", "Boston College", 20],
+      ["14:00", "Brown", "Providence", 20],
+      ["14:00", "Cornell", "Syracuse", 20],
+      ["14:00", "Columbia", "Seton Hall", 20],
+      ["14:00", "Dartmouth", "UConn", 20],
+      ["15:00", "Drake", "Bradley", 17],
+      ["15:00", "Belmont", "Murray State", 17],
+      ["15:00", "Valparaiso", "Evansville", 17],
+      ["15:00", "Illinois State", "Indiana State", 17],
+      ["15:00", "Northern Iowa", "Missouri State", 17],
+      ["15:00", "Tulsa", "Wichita State", 17],
+      ["15:00", "Rice", "Tulane", 17],
+      ["15:00", "UAB", "Memphis", 17],
+      ["15:00", "Temple", "East Carolina", 17],
+      ["16:00", "Winthrop", "Radford", 13],
+      ["16:00", "High Point", "Longwood", 13],
+      ["16:00", "Lipscomb", "Stetson", 13],
+      ["16:00", "Eastern Kentucky", "Austin Peay", 13],
+      ["16:00", "Oakland", "Youngstown State", 13],
+      ["16:00", "Wright State", "Green Bay", 13],
+      ["16:00", "Denver", "Omaha", 13],
+      ["16:00", "South Dakota", "North Dakota", 13],
+      ["18:00", "Utah State", "Boise State", 16],
+      ["18:00", "Nevada", "UNLV", 16],
+      ["18:00", "Wyoming", "Air Force", 16],
+      ["18:00", "Fresno State", "San Jose State", 16],
+      ["18:00", "Montana", "Weber State", 16],
+      ["18:00", "Idaho", "Portland State", 16],
+      ["20:00", "Texas Tech", "Houston", 29],
+      ["20:00", "Kansas", "Iowa State", 29],
+      ["20:00", "Florida", "Tennessee", 29],
+      ["20:00", "Alabama", "Arkansas", 29],
+      ["22:00", "Saint Mary's", "Santa Clara", 19],
+      ["22:00", "Pacific", "Pepperdine", 19],
+      ["22:00", "UC Irvine", "Long Beach State", 19],
+      ["22:00", "Hawaii", "UC Davis", 19]
+    ],
+    "Premier League": [
+      ["07:30", "Everton", "Wolves", 40, "USA"],
+      ["10:00", "Brighton", "Leeds", 40, "Peacock"],
+      ["10:00", "Burnley", "Sunderland", 40, "Peacock"],
+      ["10:00", "Forest", "Palace", 40, "Peacock"],
+      ["10:00", "Bournemouth", "Newcastle", 40, "Peacock"],
+      ["12:30", "Arsenal", "Chelsea", 66, "NBC"],
+      ["14:45", "Liverpool", "Man City", 69, "Peacock"]
+    ],
+    "La Liga": [
+      ["08:00", "Getafe", "Girona", 26],
+      ["08:00", "Osasuna", "Alavés", 26],
+      ["10:15", "Celta", "Mallorca", 25],
+      ["12:30", "Sevilla", "Valencia", 34],
+      ["15:00", "Barcelona", "Atlético", 64, "ESPN+"]
+    ],
+    "Serie A": [
+      ["06:30", "Como", "Torino", 24],
+      ["09:00", "Roma", "Lazio", 32],
+      ["09:00", "Genoa", "Udinese", 32],
+      ["12:00", "Bologna", "Fiorentina", 30],
+      ["14:45", "Juventus", "Napoli", 52, "Paramount+"]
+    ],
+    "Bundesliga": [
+      ["09:30", "Bayern", "Freiburg", 28],
+      ["09:30", "Leipzig", "Mainz", 28],
+      ["09:30", "Stuttgart", "Augsburg", 28],
+      ["11:30", "Dortmund", "Leverkusen", 48]
+    ],
+    "Ligue 1": [
+      ["09:00", "Lyon", "Nantes", 26],
+      ["09:00", "Lille", "Rennes", 26],
+      ["09:00", "Nice", "Lens", 26],
+      ["14:45", "PSG", "Marseille", 55]
+    ],
+    "Women's basketball": [
+      ["11:00", "Albany", "Army", 12],
+      ["11:00", "Navy", "Lehigh", 12],
+      ["11:00", "Marist", "Fairfield", 12],
+      ["11:00", "Colgate", "Bucknell", 12],
+      ["11:00", "Niagara", "Canisius", 12],
+      ["11:00", "Quinnipiac", "Iona", 12],
+      ["12:00", "UConn", "Notre Dame", 22],
+      ["12:00", "South Carolina", "Duke", 22],
+      ["12:00", "Texas", "Stanford", 22],
+      ["12:00", "Iowa", "Iowa State", 22],
+      ["12:00", "Ohio State", "Michigan", 22],
+      ["12:00", "Indiana", "Illinois", 22],
+      ["13:00", "LSU", "Tulane", 14],
+      ["13:00", "Oregon", "Portland", 14],
+      ["13:00", "Creighton", "Nebraska", 14],
+      ["13:00", "Villanova", "Princeton", 14],
+      ["13:00", "Toledo", "Dayton", 14],
+      ["13:00", "Drake", "Northern Iowa", 14],
+      ["14:00", "Baylor", "TCU", 15],
+      ["14:00", "Maryland", "Rutgers", 15],
+      ["14:00", "Kansas State", "Wichita State", 15],
+      ["14:00", "Gonzaga", "Eastern Washington", 15],
+      ["14:00", "Belmont", "Lipscomb", 15],
+      ["14:00", "Columbia", "Harvard", 15],
+      ["16:00", "UCLA", "USC", 18],
+      ["16:00", "Louisville", "Kentucky", 18],
+      ["16:00", "Tennessee", "Stanford", 18],
+      ["16:00", "Oklahoma", "Arkansas", 18],
+      ["16:00", "Washington", "Seattle", 18],
+      ["16:00", "Montana", "Montana State", 18],
+      ["18:00", "NC State", "North Carolina", 14],
+      ["18:00", "Utah", "BYU", 14],
+      ["18:00", "Arizona", "Arizona State", 14],
+      ["18:00", "Colorado", "Denver", 14],
+      ["18:00", "Nevada", "Sacramento State", 14],
+      ["18:00", "Idaho", "Boise State", 14]
+    ],
+    "EFL Championship": [
+      ["07:00", "Leicester", "Coventry", 30],
+      ["07:00", "Norwich", "Ipswich", 30],
+      ["10:00", "Watford", "Luton", 24],
+      ["10:00", "Stoke", "Derby", 24],
+      ["10:00", "Hull", "Middlesbrough", 24],
+      ["10:00", "Millwall", "QPR", 24],
+      ["10:00", "Bristol City", "Cardiff", 24],
+      ["10:00", "Preston", "Blackburn", 24],
+      ["10:00", "Swansea", "Wrexham", 24],
+      ["10:00", "Portsmouth", "Oxford", 24]
+    ],
+    "College football": [
+      ["12:00", "Toledo", "Ohio", 40],
+      ["15:30", "Memphis", "Army", 38],
+      ["19:30", "Boise State", "Washington State", 42]
+    ],
+    "NBA G League": [
+      ["14:00", "Maine", "Westchester", 12],
+      ["14:00", "Delaware", "Long Island", 12],
+      ["14:00", "Capital City", "Greensboro", 12],
+      ["19:00", "Windy City", "Wisconsin", 12],
+      ["19:00", "Austin", "Rio Grande Valley", 12],
+      ["19:00", "Iowa", "Sioux Falls", 12],
+      ["20:00", "Texas", "Memphis", 12],
+      ["20:00", "Oklahoma City", "Birmingham", 12],
+      ["22:00", "South Bay", "Santa Cruz", 12],
+      ["22:00", "Stockton", "Salt Lake City", 12],
+      ["22:00", "San Diego", "Valley", 12]
+    ],
+    "Eredivisie": [
+      ["06:15", "Twente", "Utrecht", 18],
+      ["08:30", "Ajax", "Heerenveen", 24],
+      ["08:30", "Feyenoord", "Zwolle", 24],
+      ["10:45", "PSV", "AZ", 30]
+    ],
+    "Primeira Liga": [
+      ["13:00", "Porto", "Braga", 26],
+      ["15:30", "Sporting", "Benfica", 40]
+    ]
+  },
+  "earnings": {
+    "Nasdaq": [
+      ["07:00", "General Mills", "GIS", 46, "bmo"],
+      ["07:00", "Darden", "DRI", 36, "bmo"],
+      ["07:15", "Accenture", "ACN", 48, "bmo"],
+      ["07:30", "CarMax", "KMX", 32, "bmo"],
+      ["07:30", "Conagra", "CAG", 28, "bmo"],
+      ["08:00", "Paychex", "PAYX", 30, "bmo"],
+      ["08:00", "Cintas", "CTAS", 30, "bmo"],
+      ["08:30", "Lamb Weston", "LW", 22, "bmo"],
+      ["16:05", "Micron", "MU", 69, "amc"],
+      ["16:05", "Oracle", "ORCL", 58, "amc"],
+      ["16:15", "Nike", "NKE", 62, "amc"],
+      ["16:15", "Adobe", "ADBE", 50, "amc"],
+      ["16:30", "FedEx", "FDX", 55, "amc"],
+      ["16:30", "Costco", "COST", 52, "amc"],
+      ["16:45", "BlackBerry", "BB", 24, "amc"],
+      ["17:00", "Scholastic", "SCHL", 18, "amc"]
+    ]
+  }
+}

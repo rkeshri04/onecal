@@ -1,0 +1,43 @@
+---
+import '@fontsource/schibsted-grotesk/latin-400.css';
+import '@fontsource/schibsted-grotesk/latin-600.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/timeline.css';
+import '../styles/layout.css';
+import App from '../components/App.tsx';
+---
+
+<!doctype html>
+<html lang="en" data-theme="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#F2F4F1" />
+    <meta name="description" content="Today's events that matter, in one page." />
+    <title>OneCal</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23f2f4f1'/><rect width='4' height='16' fill='%238db8e0'/><path d='M4 9h12' stroke='%231e242b' stroke-width='2'/></svg>"
+    />
+    <script is:inline>
+      // Follows the device's light or dark setting; ?theme=day|night overrides it.
+      // Runs before first paint, so the wrong palette never flashes.
+      (() => {
+        const forced = new URLSearchParams(location.search).get('theme');
+        const dark = matchMedia('(prefers-color-scheme: dark)');
+        const apply = () => {
+          const night = forced === 'night' || (forced !== 'day' && dark.matches);
+          document.documentElement.dataset.theme = night ? 'night' : 'day';
+          document.querySelector('meta[name="theme-color"]').content = night ? '#16202E' : '#F2F4F1';
+        };
+        dark.addEventListener('change', apply);
+        apply();
+      })();
+    </script>
+  </head>
+  <body>
+    <App client:only="preact" />
+    <noscript><p class="status">OneCal needs JavaScript to show times in your time zone.</p></noscript>
+  </body>
+</html>

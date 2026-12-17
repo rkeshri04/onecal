@@ -1,0 +1,376 @@
+/* Phone: the reference layout. */
+.ruler {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--spine);
+  z-index: 3;
+}
+
+.scale {
+  position: relative;
+  height: 100%;
+}
+
+.sky {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--spine);
+  background: var(--sky-gradient);
+}
+
+.hour,
+.mark,
+.ruler-now {
+  display: none;
+}
+
+.page {
+  padding: 0 var(--margin) calc(var(--switcher) + 16px + env(safe-area-inset-bottom)) calc(var(--spine) + var(--margin));
+}
+
+.summary {
+  display: contents;
+}
+
+header {
+  padding-top: max(12px, env(safe-area-inset-top));
+}
+
+h1 {
+  font: var(--body) var(--family);
+  color: var(--muted);
+}
+
+.sentence {
+  font: var(--sentence) var(--family);
+  padding: 6px 0 4px;
+  text-wrap: pretty;
+}
+
+/* Padding widens the tap area without moving the text. */
+.sentence a {
+  padding-block: 4px;
+  text-decoration: none;
+}
+
+.pulse {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.pulse button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--muted);
+}
+
+.up-next {
+  display: none;
+}
+
+main {
+  touch-action: pan-y pinch-zoom;
+  max-width: 600px;
+}
+
+.days {
+  position: fixed;
+  inset: auto 0 0 var(--spine);
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  padding: 2px var(--margin) max(2px, env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+
+.days button {
+  min-width: 64px;
+  min-height: 44px;
+  color: var(--muted);
+}
+
+.days button[aria-current] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.days button:disabled {
+  visibility: hidden;
+}
+
+/* Tablet portrait: one column, a wider ruler with hours and event marks. */
+@media (min-width: 600px) {
+  :root {
+    --spine: 20px;
+    --margin: 40px;
+    --gutter: 60px;
+    --sentence: 2.375rem/2.75rem;
+    --title: 1.0625rem/1.625rem;
+  }
+
+  .page,
+  .days {
+    max-width: calc(var(--spine) + 600px + 2 * var(--margin));
+  }
+
+  .days {
+    right: auto;
+    width: 100%;
+  }
+
+  .sky {
+    width: 5px;
+  }
+
+  .scale {
+    margin-block: 8px;
+    height: calc(100% - 16px);
+  }
+
+  .hour,
+  .mark,
+  .ruler-now {
+    display: block;
+    position: absolute;
+    top: calc(var(--at) * 100%);
+  }
+
+  /* Ticks every three hours; numbers appear once the ruler is a column. */
+  .hour {
+    left: 5px;
+    width: 4px;
+    height: 1px;
+    background: var(--muted);
+    overflow: hidden;
+    color: transparent;
+  }
+
+  .mark {
+    left: 9px;
+    width: 10px;
+    height: 10px;
+    translate: 0 -50%;
+    pointer-events: none;
+  }
+
+  .mark .glyph {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .mark.bar {
+    width: 3px;
+    margin-left: 3px;
+    height: 12px;
+    border-radius: 2px;
+  }
+
+  .mark.bar.sports { background: var(--sports); }
+  .mark.bar.econ { background: var(--econ); }
+  .mark.bar.launch { background: var(--launch); }
+  .mark.bar.motorsport { background: var(--motorsport); }
+  .mark.bar.earnings { background: var(--earnings); }
+
+  .ruler-now {
+    left: 0;
+    width: 100%;
+    height: 2px;
+    translate: 0 -50%;
+    background: var(--now);
+    z-index: 1;
+  }
+}
+
+/* Tablet landscape: sticky summary on the left, timeline on the right. */
+@media (min-width: 1024px) {
+  :root {
+    --margin: 24px;
+    --summary: 360px;
+    --column-gap: 40px;
+    --switcher: 0px;
+  }
+
+  .page {
+    display: grid;
+    grid-template-columns: var(--summary) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    column-gap: var(--column-gap);
+    height: 100dvh;
+    max-width: none;
+    /* Centres summary and timeline beside the ruler; the right side stays open for the scroller. */
+    padding: 0 0 0
+      calc(var(--spine) + max(var(--margin), (100% - var(--spine) - var(--summary) - var(--column-gap) - 600px) / 2));
+  }
+
+  /* The page itself stays put: the timeline scrolls, and the summary only if it can't fit. */
+  .summary {
+    display: block;
+    overflow-y: auto;
+    padding: 0 4px 24px;
+    margin-inline: -4px;
+  }
+
+  header {
+    padding-top: 24px;
+  }
+
+  .days {
+    position: static;
+    justify-content: flex-start;
+    gap: 8px;
+    max-width: none;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .days {
+    margin-left: -10px;
+  }
+
+  .pulse {
+    position: static;
+  }
+
+  .up-next {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--surface);
+  }
+
+  .up-next .glyph {
+    margin-top: 5px;
+  }
+
+  .up-next .title {
+    font: 600 var(--title) var(--family);
+  }
+
+  /*
+   * The scroller reaches the window edge, so its scrollbar sits where a page's would.
+   * The left padding leaves room for open clusters and focus rings.
+   */
+  main {
+    max-width: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin-left: -12px;
+    padding: 16px var(--margin) 24px 12px;
+  }
+
+  main > * {
+    max-width: 600px;
+  }
+
+  .now {
+    scroll-margin-top: 16px;
+  }
+
+  /* The summary column carries the surface here, so the row goes back to plain. */
+  .row.next {
+    background: none;
+    border-radius: 0;
+    padding: 10px 0;
+    margin: 0;
+    width: 100%;
+  }
+
+  .row.next:not(:has(.watch)) .live {
+    display: none;
+  }
+
+  .now {
+    margin-left: 0;
+  }
+
+  .now::before {
+    margin-left: 0;
+  }
+
+  .now i:last-child {
+    margin-right: 0;
+  }
+}
+
+/* Desktop: the ruler becomes its own column. */
+@media (min-width: 1280px) {
+  :root {
+    --spine: 72px;
+    --summary: 400px;
+    --column-gap: 64px;
+    --margin: 32px;
+    --sentence: 3rem/3.375rem;
+  }
+
+  .scale {
+    margin-block: 14px;
+    height: calc(100% - 28px);
+  }
+
+  .sky {
+    left: 22px;
+    width: 6px;
+  }
+
+  .hour {
+    left: 0;
+    width: 20px;
+    height: auto;
+    translate: 0 -50%;
+    background: none;
+    color: var(--muted);
+    text-align: right;
+    font: var(--meta) var(--family);
+  }
+
+  .mark {
+    left: calc(32px + var(--lane) * 13px);
+    width: 12px;
+    height: 12px;
+    pointer-events: auto;
+  }
+
+  /* A larger hit area than the 12px glyph. */
+  .mark::after {
+    content: '';
+    position: absolute;
+    inset: -6px 0;
+  }
+
+  .mark.bar {
+    margin-left: 4px;
+    width: 4px;
+    height: 14px;
+  }
+
+  .mark:hover,
+  .mark.active {
+    outline: 2px solid var(--ink);
+    outline-offset: 1px;
+    border-radius: 2px;
+  }
+}
+
+@media (hover: hover) and (min-width: 1024px) {
+  main .row:hover {
+    background-color: color-mix(in srgb, var(--ink) 5%, transparent);
+  }
+
+  .days button:not(:disabled):hover {
+    color: var(--ink);
+  }
+}

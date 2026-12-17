@@ -1,0 +1,17 @@
+{
+  "sports": {
+    "NBA": [["19:00", "Hornets", "Wizards", 32, "NBA TV"], ["22:00", "Jazz", "Kings", 30, "NBA TV"]],
+    "NHL": [["19:00", "Sabres", "Senators", 34], ["21:00", "Flames", "Canucks", 36]],
+    "College basketball": [["12:00", "Drexel", "Temple", 22], ["14:00", "Yale", "Vermont", 24]],
+    "Premier League": [["09:00", "Brentford", "Fulham", 55, "USA"]]
+  },
+  "econ": {
+    "Census": [["10:00", "New home sales", 52, "low", "664,000 annual rate last month"]]
+  },
+  "launch": {
+    "SpaceX": [["21:15", "Starlink batch", 58, "Falcon 9", "Vandenberg", "https://www.spacex.com/launches"]]
+  },
+  "earnings": {
+    "Nasdaq": [["16:05", "Carnival", "CCL", 45, "amc"]]
+  }
+}

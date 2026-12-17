@@ -1,0 +1,100 @@
+import { clusterTitle, OTHER_DAY_PART_NAMES, PART_NAMES } from '../lib/copy.ts';
+import { formatTime } from '../lib/dates.ts';
+import type { Ranked } from '../lib/rank.ts';
+import { isPast, type Entry, type Timeline as TimelineData } from '../lib/timeline.ts';
+import { Fold } from './Fold.tsx';
+import { Chevron, Glyph } from './Glyph.tsx';
+import { Row, type RowContext } from './Row.tsx';
+
+interface Props extends RowContext {
+  timeline: TimelineData;
+  /** Null on any day but today. */
+  now: number | null;
+  /** True for days that are over. */
+  over: boolean;
+  open: ReadonlySet<string>;
+  onToggle: (id: string) => void;
+  preview: { heading: string; items: Ranked[] } | null;
+}
+
+export function Timeline({ timeline, now, over, open, onToggle, preview, ...context }: Props) {
+  const { earlier, upcoming } = timeline;
+  const names = now === null ? OTHER_DAY_PART_NAMES : PART_NAMES;
+
+  const renderEntry = (entry: Entry) => {
+    if (entry.kind === 'event') {
+      const past = over || (now !== null && isPast(entry, now));
+      return <Row key={entry.id} item={entry} {...(past ? { state: 'past' as const } : {})} {...context} />;
+    }
+    return (
+      <Fold
+        key={entry.id}
+        id={entry.id}
+        open={open.has(entry.id)}
+        onToggle={onToggle}
+        time={formatTime(entry.start)}
+        glyph={<Glyph category={entry.category} />}
+        label={clusterTitle(entry)}
+        class={`cluster ${context.flash === entry.category ? 'flash' : ''}`}
+      >
+        {entry.items.map((item) => (
+          <Row key={item.event.id} item={item} {...(over || (now !== null && isPast(item, now)) ? { state: 'past' as const } : {})} {...context} />
+        ))}
+      </Fold>
+    );
+  };
+
+  const earlierCount = earlier.reduce((n, e) => n + (e.kind === 'event' ? 1 : e.items.length), 0);
+
+  return (
+    <>
+      {now !== null && (
+        <>
+          <div class={`panel earlier ${open.has('earlier') ? 'open' : ''}`} id="panel-earlier" inert={!open.has('earlier')}>
+            <ul>{earlier.map(renderEntry)}</ul>
+          </div>
+          <div class="now">
+            <span aria-label={`Now, ${formatTime(now)}`}>{formatTime(now)}</span>
+            <i aria-hidden="true" />
+            {earlierCount > 0 && (
+              <button
+                type="button"
+                class={open.has('earlier') ? 'open' : ''}
+                data-row
+                data-id="earlier"
+                aria-expanded={open.has('earlier')}
+                aria-controls="panel-earlier"
+                onClick={() => onToggle('earlier')}
+              >
+                {earlierCount} earlier
+                <Chevron />
+              </button>
+            )}
+          </div>
+        </>
+      )}
+
+      {upcoming.map((section) => (
+        <section key={section.part}>
+          <h2>{names[section.part]}</h2>
+          <ul>{section.entries.map(renderEntry)}</ul>
+        </section>
+      ))}
+
+      {upcoming.length === 0 && (
+        <p class="empty">{earlier.length ? 'Nothing else today.' : 'Nothing on this day.'}</p>
+      )}
+
+      {preview && preview.items.length > 0 && (
+        <section class="preview">
+          <h2>{preview.heading}</h2>
+          <ul>
+            {preview.items.map((item) => (
+              <Row key={item.event.id} item={item} state="preview" {...context} />
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}

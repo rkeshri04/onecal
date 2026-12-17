@@ -1,0 +1,44 @@
+:root {
+  --bg: #f2f4f1;
+  --ink: #1e242b;
+  /* The plan's Pencil (#6A727B) is 4.4:1 on Chalk; this is the nearest shade that passes AA. */
+  --muted: #616972;
+  --line: #d6dad4;
+  --surface: #ffffff;
+  --sports: #4f7a5e;
+  --econ: #3f5f8f;
+  --launch: #6a5a9a;
+  --motorsport: #4d5258;
+  --earnings: #8c6d2c;
+  /* Overwritten every minute from the time of day. */
+  --sky: #8db8e0;
+  --sky-gradient: linear-gradient(#2b2f5a, #8db8e0, #2b2f5a);
+
+  --margin: 20px;
+  --spine: 4px;
+  --gutter: 52px;
+  --switcher: 49px;
+
+  --family: 'Schibsted Grotesk', 'Hanken Grotesk', system-ui, sans-serif;
+  --meta: 0.8125rem/1.125rem;
+  --body: 0.9375rem/1.375rem;
+  --title: 1.0625rem/1.5rem;
+  --heading: 1.3125rem/1.75rem;
+  --sentence: 1.875rem/2.25rem;
+
+  color-scheme: light;
+}
+
+:root[data-theme='night'] {
+  --bg: #16202e;
+  --ink: #e4e8ee;
+  --muted: #8a94a3;
+  --line: #2c3a4f;
+  --surface: #1e2a3b;
+  --sports: #7fb08c;
+  --econ: #86a6d6;
+  --launch: #a898d8;
+  --motorsport: #a5abb2;
+  --earnings: #c9a65a;
+  color-scheme: dark;
+}

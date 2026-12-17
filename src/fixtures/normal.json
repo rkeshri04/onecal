@@ -1,0 +1,52 @@
+{
+  "econ": {
+    "BEA": [["08:30", "GDP estimate", 68, "medium", "2.4% in the last estimate"]],
+    "Census": [["10:00", "Durable goods orders", 48, "low", "Up 0.3% last month"]],
+    "FOMC": [["14:00", "Fed rate decision", 95, "high", "Rate is 3.50% to 3.75%"]]
+  },
+  "motorsport": {
+    "Formula E": [["11:00", "Jeddah E-Prix", 44, "Race"]]
+  },
+  "launch": {
+    "Rocket Lab": [["05:40", "Electron rideshare", 42, "Electron", "Mahia", "https://rocketlabusa.com"]],
+    "SpaceX": [["19:30", "Starship flight 12", 84, "Starship", "Starbase", "https://www.spacex.com/launches"]]
+  },
+  "sports": {
+    "Premier League": [
+      ["07:30", "Everton", "Wolves", 40, "USA"], ["10:00", "Brighton", "Leeds", 40, "Peacock"],
+      ["10:00", "Burnley", "Sunderland", 34, "Peacock"], ["10:00", "Forest", "Palace", 38, "Peacock"],
+      ["12:30", "Arsenal", "Chelsea", 66, "NBC"]
+    ],
+    "NFL": [
+      ["13:00", "Jets", "Dolphins", 46, "CBS"], ["13:00", "Falcons", "Saints", 42, "FOX"],
+      ["13:00", "Colts", "Titans", 40, "CBS"], ["13:00", "Browns", "Bengals", 41, "CBS"],
+      ["13:00", "Cardinals", "Panthers", 39, "FOX"], ["13:00", "Giants", "Vikings", 44, "FOX"],
+      ["16:05", "Raiders", "Chargers", 43, "CBS"], ["16:25", "Chiefs", "Bills", 82, "CBS"],
+      ["20:20", "Ravens", "Steelers", 68, "NBC"]
+    ],
+    "NBA": [
+      ["15:30", "Knicks", "Heat", 56, "ABC"], ["18:00", "Nets", "Raptors", 30], ["19:00", "Magic", "Pistons", 34],
+      ["19:00", "Lakers", "Celtics", 72, "ABC"], ["19:30", "Bulls", "Hawks", 32], ["20:00", "Grizzlies", "Pelicans", 30],
+      ["20:00", "Spurs", "Thunder", 54, "Peacock"], ["21:00", "Mavericks", "Suns", 36], ["22:00", "Rockets", "Warriors", 52, "NBA TV"]
+    ],
+    "NHL": [
+      ["13:00", "Penguins", "Flyers", 40, "TNT"], ["17:00", "Devils", "Islanders", 30], ["18:00", "Lightning", "Panthers", 36],
+      ["19:00", "Canadiens", "Bruins", 46], ["19:00", "Stars", "Blues", 30], ["20:00", "Jets", "Wild", 28],
+      ["20:30", "Avalanche", "Blackhawks", 34], ["22:00", "Oilers", "Kings", 33]
+    ],
+    "College basketball": [
+      ["12:00", "Xavier", "Marquette", 28, "FS1"], ["12:00", "Dayton", "Cincinnati", 24], ["13:00", "Iona", "Siena", 14],
+      ["14:00", "Gonzaga", "UCLA", 36, "ESPN"], ["14:00", "Akron", "Kent State", 16], ["15:00", "Purdue", "Auburn", 34, "CBS"],
+      ["16:00", "Drake", "Bradley", 18], ["16:00", "Hofstra", "Towson", 12], ["17:00", "Baylor", "Arizona", 30, "ESPN2"],
+      ["18:00", "Belmont", "Murray State", 15], ["20:00", "BYU", "Creighton", 26, "FS1"]
+    ],
+    "La Liga": [["08:00", "Getafe", "Girona", 26], ["12:30", "Sevilla", "Valencia", 34], ["15:00", "Barcelona", "Atlético", 64, "ESPN+"]],
+    "Serie A": [["06:30", "Como", "Torino", 24], ["09:00", "Roma", "Lazio", 50], ["14:45", "Juventus", "Napoli", 52, "Paramount+"]]
+  },
+  "earnings": {
+    "Nasdaq": [
+      ["07:00", "General Mills", "GIS", 46, "bmo"], ["08:00", "Paychex", "PAYX", 38, "bmo"],
+      ["16:05", "Micron", "MU", 69, "amc"], ["16:15", "Nike", "NKE", 62, "amc"], ["16:30", "FedEx", "FDX", 55, "amc"]
+    ]
+  }
+}
