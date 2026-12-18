@@ -2,7 +2,7 @@ import type { Category } from '../schema/event.ts';
 import type { UpdatePrefs } from '../hooks/usePrefs.ts';
 import { CATEGORY_NAMES, followName, likeName } from '../lib/copy.ts';
 import { FEED_LIST } from '../lib/feed-list.ts';
-import { INTERESTS, toggled, type Prefs } from '../lib/prefs.ts';
+import { INTERESTS, MORE_INTERESTS, toggled, type Prefs } from '../lib/prefs.ts';
 import { Sheet } from './Sheet.tsx';
 
 export function Chips({ items, pressed, onToggle }: {
@@ -45,12 +45,13 @@ function Removable({ title, keys, name, onRemove }: {
 export function Settings({ prefs, update, onClose }: { prefs: Prefs; update: UpdatePrefs; onClose: () => void }) {
   const follow = (key: string) => update((p) => ({ ...p, follows: toggled(p.follows, key) }));
   const categories = Object.entries(CATEGORY_NAMES) as [Category, string][];
-  const interests = new Set(INTERESTS.map(([key]) => key));
+  const offered = [...INTERESTS, ...MORE_INTERESTS];
+  const interests = new Set(offered.map(([key]) => key));
 
   return (
     <Sheet title="Settings" onClose={onClose}>
       <h3>Following</h3>
-      <Chips items={INTERESTS} pressed={prefs.follows} onToggle={follow} />
+      <Chips items={offered} pressed={prefs.follows} onToggle={follow} />
       <Removable title="Teams" keys={prefs.follows.filter((k) => !interests.has(k))} name={followName} onRemove={follow} />
 
       <h3>Muted</h3>

@@ -54,7 +54,8 @@ test('more and less move the weight, and replace each other', () => {
   const disliked = rate(liked, key, 'less');
   assert.deepEqual(disliked.more, []);
   assert.equal(find(disliked).weight, 11);
-  assert.deepEqual(rate(disliked, key, 'less').less, []);
+  assert.deepEqual(rate(disliked, key, null).less, []);
+  assert.deepEqual(rate(disliked, key, 'less').less, [key]);
   assert.equal(likeName(key), 'NBA games');
 });
 

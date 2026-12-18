@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import insane from '../src/fixtures/insane.json' with { type: 'json' };
 import normal from '../src/fixtures/normal.json' with { type: 'json' };
 import quiet from '../src/fixtures/quiet.json' with { type: 'json' };
-import { daySentence, quietSentence } from '../src/lib/copy.ts';
+import { clusterTitle, daySentence, likeName, quietSentence } from '../src/lib/copy.ts';
 import { bucketByDay, shiftToToday } from '../src/lib/data.ts';
 import { dayKey, formatDuration } from '../src/lib/dates.ts';
 import { buildEventFile, type FixtureDay } from '../src/lib/fixtures.ts';
@@ -86,4 +86,18 @@ test('sky follows sunrise and sunset', () => {
 test('durations', () => {
   assert.equal(formatDuration(17_340_000), '4h 49m');
   assert.equal(formatDuration(65_000, true), '1m 5s');
+});
+
+test('events without two teams still read as sentences', () => {
+  const stage = {
+    id: 's', category: 'sports', subcategory: 'Cycling', title: 'Tour de France stage 3', start_utc: '2027-07-04T12:00:00.000Z',
+    time_precision: 'day', importance_base: 72, entities: [], links: {}, source: 'wikipedia', fetched_at: '2027-07-04T00:00:00.000Z', meta: {},
+  } as const;
+  const report = {
+    ...stage, id: 'e', category: 'earnings', subcategory: 'Earnings', title: 'Microsoft', entities: ['MSFT'], meta: { ticker: 'MSFT' },
+  } as const;
+  const ranked = rankDay([{ ...stage, entities: [] }, { ...report, entities: ['MSFT'] }], 0);
+  assert.equal(daySentence(ranked, 0).map((c) => c.text + c.tail).join(''), 'The Tour de France stage 3 is today and Microsoft reports today.');
+  assert.equal(clusterTitle({ kind: 'cluster', id: 'c', category: 'sports', subcategory: 'Cycling', start: 0, items: ranked.slice(0, 1), more: false }), 'Cycling, 1 stages');
+  assert.equal(likeName('sports:Cycling'), 'Cycling stages');
 });

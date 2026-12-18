@@ -1,0 +1,121 @@
+{
+ "events": [
+  {
+   "id": "401892983",
+   "date": "2026-12-23T00:00Z",
+   "season": {
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "links": [
+    {
+     "href": "https://www.espn.com/nhl/game/_/gameId/401892983/blues-lightning"
+    }
+   ],
+   "competitions": [
+    {
+     "timeValid": true,
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "TNT",
+        "truTV"
+       ]
+      }
+     ],
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "shortDisplayName": "Lightning"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "shortDisplayName": "Blues"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401892984",
+   "date": "2026-12-23T00:00Z",
+   "season": {
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "links": [
+    {
+     "href": "https://www.espn.com/nhl/game/_/gameId/401892984/bruins-islanders"
+    }
+   ],
+   "competitions": [
+    {
+     "timeValid": true,
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "ESPN+"
+       ]
+      },
+      {
+       "market": "home",
+       "names": [
+        "MSGSN"
+       ]
+      },
+      {
+       "market": "away",
+       "names": [
+        "NESN"
+       ]
+      }
+     ],
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "shortDisplayName": "Islanders"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "shortDisplayName": "Bruins"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

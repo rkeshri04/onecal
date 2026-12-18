@@ -1,0 +1,36 @@
+{
+ "data": {
+  "rows": [
+   {
+    "symbol": "MSFT",
+    "name": "Microsoft Corporation",
+    "time": "time-not-supplied",
+    "marketCap": "$3,261,584,640,000"
+   },
+   {
+    "symbol": "T",
+    "name": "AT&T Inc.",
+    "time": "time-pre-market",
+    "marketCap": "$153,322,127,000"
+   },
+   {
+    "symbol": "PGR",
+    "name": "Progressive Corporation (The)",
+    "time": "time-not-supplied",
+    "marketCap": "$130,825,773,000"
+   },
+   {
+    "symbol": "NUE",
+    "name": "Nucor Corporation",
+    "time": "time-after-hours",
+    "marketCap": "$57,075,085,000"
+   },
+   {
+    "symbol": "TINY",
+    "name": "Tiny Co.",
+    "time": "time-pre-market",
+    "marketCap": "$90,000,000"
+   }
+  ]
+ }
+}

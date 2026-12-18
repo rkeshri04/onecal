@@ -6,6 +6,8 @@ import { isUntimed } from './timing.ts';
 export interface Mark {
   id: string;
   category: Category;
+  /** Picks the glyph. Unused for clusters. */
+  league: string;
   /** 0–1 down the day. */
   at: number;
   /** Clusters draw as a short bar. */
@@ -29,6 +31,7 @@ export function rulerMarks(entries: Entry[]): Mark[] {
       return {
         id: e.id,
         category: e.kind === 'cluster' ? e.category : e.event.category,
+        league: e.kind === 'cluster' ? e.subcategory : e.event.subcategory,
         at,
         lane,
         cluster: e.kind === 'cluster',

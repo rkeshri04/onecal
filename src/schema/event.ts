@@ -29,11 +29,13 @@ const variant = <C extends string, M extends z.ZodRawShape>(category: C, meta: M
   z.object({ ...base, category: z.literal(category), meta: z.object(meta) });
 
 export const eventSchema = z.discriminatedUnion('category', [
-  variant('sports', { channel: z.string().optional() }),
+  /** `note` is a line about the fixture itself: a bowl name, a series game, a stage route. */
+  variant('sports', { channel: z.string().optional(), note: z.string().optional() }),
   variant('econ', { impact: z.enum(['high', 'medium', 'low']), previous: z.string().optional() }),
   variant('launch', { vehicle: z.string(), pad: z.string().optional() }),
   variant('motorsport', { session: z.string() }),
-  variant('earnings', { ticker: z.string(), when: z.enum(['bmo', 'amc']) }),
+  /** `when` is absent until the company says whether it reports before or after trading. */
+  variant('earnings', { ticker: z.string(), when: z.enum(['bmo', 'amc']).optional() }),
 ]);
 
 export type OneCalEvent = z.infer<typeof eventSchema>;

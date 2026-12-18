@@ -1,0 +1,100 @@
+---
+/** The adapter health dashboard, built from the last fetch. Times are UTC: a build has no reader's zone. */
+import '@fontsource/schibsted-grotesk/latin-400.css';
+import '@fontsource/schibsted-grotesk/latin-600.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import ThemeScript from '../components/ThemeScript.astro';
+import { SOURCE_SUBJECTS } from '../lib/sources.ts';
+import { HEALTH_FILE, readJson } from '../pipeline/files.ts';
+import type { Health, SourceHealth } from '../pipeline/health.ts';
+
+const health = await readJson<Health | null>(HEALTH_FILE, null);
+
+const utc = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
+const at = (iso: string) => `${utc.format(new Date(iso))} UTC`;
+const name = (id: string) => (SOURCE_SUBJECTS[id] ?? id).replace(/^./, (c) => c.toUpperCase());
+
+function events({ count, previous }: SourceHealth): string {
+  if (count === null) return 'No successful run yet.';
+  return previous === null || previous === count ? `${count} events.` : `${count} events, was ${previous}.`;
+}
+
+function change({ added, removed, changed }: SourceHealth): string {
+  const parts = [added && `${added} added`, removed && `${removed} removed`, changed && `${changed} changed`].filter(Boolean);
+  return parts.length ? `${parts.join(', ')}.` : 'No changes.';
+}
+---
+
+<!doctype html>
+<html lang="en" data-theme="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#F2F4F1" />
+    <meta name="robots" content="noindex" />
+    <title>OneCal source health</title>
+    <ThemeScript />
+  </head>
+  <body>
+    <main>
+      <h1>Source health</h1>
+      {
+        !health ? (
+          <p>No runs recorded. Run the fetch, then build again.</p>
+        ) : (
+          <>
+            <p class="muted">Last run {at(health.generated_at)}.</p>
+            {health.alerts.length ? (
+              <ul class="alerts">
+                {health.alerts.map((a) => (
+                  <li>
+                    <strong>{name(a.id)}.</strong> {a.message}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>No alerts from the last run.</p>
+            )}
+            <ul>
+              {health.sources.map((s) => (
+                <li class="source">
+                  <h2>{name(s.id)}</h2>
+                  <p>
+                    {events(s)} {s.ok ? change(s) : <strong>Failed: {s.error}</strong>}
+                  </p>
+                  <p class="muted">{s.last_success ? `Last success ${at(s.last_success)}.` : 'Never succeeded.'}</p>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+    </main>
+  </body>
+</html>
+
+<style>
+  main {
+    max-width: calc(600px + 2 * var(--margin));
+    padding: var(--margin);
+    overflow-wrap: anywhere;
+  }
+  h1 {
+    font: 600 var(--heading) var(--family);
+  }
+  h2 {
+    font: 600 var(--title) var(--family);
+  }
+  ul,
+  main > p {
+    margin-top: 20px;
+  }
+  .source {
+    margin-top: 20px;
+  }
+  .muted {
+    color: var(--muted);
+    font: var(--meta) var(--family);
+  }
+</style>

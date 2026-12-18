@@ -10,6 +10,13 @@
   --launch: #6a5a9a;
   --motorsport: #4d5258;
   --earnings: #8c6d2c;
+  /* Balls are drawn in their real colours. */
+  --football: #b4561f;
+  --basketball: #e0701e;
+  --ball-white: #fff;
+  --ball-ink: #24150c;
+  --ball-edge: #858b93;
+  --stitch: #c8342b;
   /* Overwritten every minute from the time of day. */
   --sky: #8db8e0;
   --sky-gradient: linear-gradient(#2b2f5a, #8db8e0, #2b2f5a);
@@ -40,5 +47,6 @@
   --launch: #a898d8;
   --motorsport: #a5abb2;
   --earnings: #c9a65a;
+  --football: #cf6f30;
   color-scheme: dark;
 }

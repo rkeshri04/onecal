@@ -1,0 +1,54 @@
+{
+ "events": [
+  {
+   "id": "401908045",
+   "date": "2026-10-28T00:00Z",
+   "season": {
+    "type": 3,
+    "slug": "post-season"
+   },
+   "status": {
+    "type": {
+     "name": "STATUS_FINAL"
+    }
+   },
+   "links": [
+    {
+     "href": "https://www.espn.com/mlb/game/_/gameId/401908045/brewers-rays"
+    }
+   ],
+   "competitions": [
+    {
+     "timeValid": true,
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Fox"
+       ]
+      }
+     ],
+     "notes": [
+      {
+       "headline": "World Series - Game 4"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "shortDisplayName": "Rays"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "shortDisplayName": "Brewers"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

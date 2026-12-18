@@ -1,0 +1,96 @@
+{
+ "events": [
+  {
+   "id": "401915283",
+   "date": "2026-12-09T17:45Z",
+   "season": {
+    "type": 14534,
+    "slug": "league-phase"
+   },
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "links": [
+    {
+     "href": "https://www.espn.com/soccer/match/_/gameId/401915283/como-real-betis"
+    }
+   ],
+   "competitions": [
+    {
+     "timeValid": true,
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Paramount+"
+       ]
+      }
+     ],
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "shortDisplayName": "Betis"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "shortDisplayName": "Como"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915367",
+   "date": "2026-12-09T20:00Z",
+   "season": {
+    "type": 14534,
+    "slug": "league-phase"
+   },
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "links": [
+    {
+     "href": "https://www.espn.com/soccer/match/_/gameId/401915367/real-madrid-arsenal"
+    }
+   ],
+   "competitions": [
+    {
+     "timeValid": true,
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Paramount+"
+       ]
+      }
+     ],
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "shortDisplayName": "Arsenal"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "shortDisplayName": "Real Madrid"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

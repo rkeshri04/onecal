@@ -1,0 +1,19 @@
+---
+// Needs a <meta name="theme-color"> above it.
+---
+
+<script is:inline>
+  // Follows the device's light or dark setting; ?theme=day|night overrides it.
+  // Runs before first paint, so the wrong palette never flashes.
+  (() => {
+    const forced = new URLSearchParams(location.search).get('theme');
+    const dark = matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => {
+      const night = forced === 'night' || (forced !== 'day' && dark.matches);
+      document.documentElement.dataset.theme = night ? 'night' : 'day';
+      document.querySelector('meta[name="theme-color"]').content = night ? '#101215' : '#F2F4F1';
+    };
+    dark.addEventListener('change', apply);
+    apply();
+  })();
+</script>

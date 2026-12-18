@@ -32,7 +32,7 @@ export function Ruler({ marks, now, active, onPick }: Props) {
             style={{ '--at': m.at, '--lane': m.lane }}
             onClick={() => onPick(m.id)}
           >
-            {!m.cluster && <Glyph category={m.category} decorative />}
+            {!m.cluster && <Glyph category={m.category} league={m.league} decorative />}
           </button>
         ))}
         {now !== null && <div class="ruler-now" style={{ '--at': now }} />}

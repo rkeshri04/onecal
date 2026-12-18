@@ -23,6 +23,16 @@ export const INTERESTS: [key: string, label: string][] = [
   ['league:F1', 'F1'],
 ];
 
+/** Offered in settings only, so the first-visit strip stays short. */
+export const MORE_INTERESTS: typeof INTERESTS = [
+  ['league:College football', 'College football'],
+  ['league:MLB', 'MLB'],
+  ['league:NHL', 'NHL'],
+  ['league:Champions League', 'Champions League'],
+  ['league:Cycling', 'Cycling'],
+  ['category:earnings', 'Earnings'],
+];
+
 const strings = (value: unknown): string[] => (Array.isArray(value) ? value.filter((v) => typeof v === 'string') : []);
 
 /** Anything missing or malformed falls back to the default. */
@@ -63,10 +73,18 @@ export function likeKey(e: OneCalEvent): string {
   }
 }
 
-/** Liking one replaces disliking it, and the other way round. */
-export function rate(prefs: Prefs, key: string, rating: 'more' | 'less'): Prefs {
-  const other = rating === 'more' ? 'less' : 'more';
-  return { ...prefs, [rating]: toggled(prefs[rating], key), [other]: prefs[other].filter((k) => k !== key) };
+export type Rating = 'more' | 'less' | null;
+
+export const ratingOf = (prefs: Prefs, key: string): Rating =>
+  prefs.more.includes(key) ? 'more' : prefs.less.includes(key) ? 'less' : null;
+
+/** Sets one choice for a key, replacing any other. Null is the normal ranking. */
+export function rate(prefs: Prefs, key: string, rating: Rating): Prefs {
+  const more = prefs.more.filter((k) => k !== key);
+  const less = prefs.less.filter((k) => k !== key);
+  if (rating === 'more') more.push(key);
+  if (rating === 'less') less.push(key);
+  return { ...prefs, more, less };
 }
 
 export interface Adjustment {

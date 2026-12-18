@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "astro dev --host",
     "fetch-events": "node scripts/fetch.ts",
+    "check-health": "node scripts/health.ts",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",

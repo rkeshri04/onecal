@@ -93,7 +93,7 @@ export function Interests({ follows, onToggle, onDone }: {
 export function UpNext({ item, clockOffset }: { item: Ranked; clockOffset: number }) {
   return (
     <aside class="up-next" aria-label="Up next">
-      <Glyph category={item.event.category} />
+      <Glyph category={item.event.category} league={item.event.subcategory} />
       <div class="body">
         <span class="title">{item.event.title}</span>
         <span class="live">

@@ -220,7 +220,14 @@ export default function App() {
       </div>
       {sheet === 'settings' && <Settings prefs={prefs} update={update} onClose={closeMenu} />}
       {sheet && sheet !== 'settings' && 'item' in sheet && (
-        <EventMenu item={sheet.item} now={now} prefs={prefs} update={update} onClose={closeMenu} />
+        <EventMenu
+          // Ranked again if a choice made in the sheet moved it.
+          item={[...ranked, ...following.items].find((r) => r.event.id === sheet.item.event.id) ?? sheet.item}
+          now={now}
+          prefs={prefs}
+          update={update}
+          onClose={closeMenu}
+        />
       )}
       {sheet && sheet !== 'settings' && 'category' in sheet && (
         <CategoryMenu category={sheet.category} present={present} prefs={prefs} update={update} onClose={closeMenu} />

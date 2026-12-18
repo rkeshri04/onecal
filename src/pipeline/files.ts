@@ -4,6 +4,7 @@ import { dirname } from 'node:path';
 
 export const STORE_FILE = 'data/store.json';
 export const DATA_FILE = 'data/events.json';
+export const HEALTH_FILE = 'data/health.json';
 export const CACHE_DIR = '.cache/http';
 
 /** A missing or unreadable file gives the fallback: a bad run must not stop the next one. */

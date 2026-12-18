@@ -1,8 +1,8 @@
 import { useState } from 'preact/hooks';
 import type { Category } from '../schema/event.ts';
 import type { UpdatePrefs } from '../hooks/usePrefs.ts';
-import { CATEGORY_NAMES, explain, likeLabel } from '../lib/copy.ts';
-import { adjustments, likeKey, rate, teamKey, toggled, type Prefs } from '../lib/prefs.ts';
+import { CATEGORY_NAMES, explain, likeLabel, ratingNote, sourceName } from '../lib/copy.ts';
+import { adjustments, likeKey, rate, ratingOf, teamKey, toggled, type Prefs, type Rating } from '../lib/prefs.ts';
 import type { Ranked } from '../lib/rank.ts';
 import { closeSheet, Sheet } from './Sheet.tsx';
 
@@ -12,12 +12,20 @@ interface Common {
   onClose: () => void;
 }
 
+const RATINGS: [Rating, string][] = [
+  ['less', 'Less'],
+  [null, 'Normal'],
+  ['more', 'More'],
+];
+
 /** More, less, follow and "why is this here?" for one event. */
 export function EventMenu({ item, now, prefs, update, onClose }: Common & { item: Ranked; now: number }) {
   const [why, setWhy] = useState(false);
   const { event } = item;
   const key = likeKey(event);
   const like = likeLabel(event);
+  const rating = ratingOf(prefs, key);
+  const followsTeam = event.category === 'sports' && event.entities.some((t) => prefs.follows.includes(teamKey(event, t)));
 
   const choose = (change: (prefs: Prefs) => Prefs) => (e: Event) => {
     closeSheet(e);
@@ -38,25 +46,24 @@ export function EventMenu({ item, now, prefs, update, onClose }: Common & { item
           ))}
         </dl>
         <p class="note">{shown}.</p>
-        {event.links.source && (
-          <a class="action" href={event.links.source} target="_blank" rel="noopener noreferrer">
-            Open the source
-          </a>
-        )}
       </Sheet>
     );
   }
 
   return (
     <Sheet title={event.title} onClose={onClose}>
-      <button type="button" class="action" aria-pressed={prefs.more.includes(key)} onClick={choose((p) => rate(p, key, 'more'))}>
-        More like this
-        <span>{like}</span>
-      </button>
-      <button type="button" class="action" aria-pressed={prefs.less.includes(key)} onClick={choose((p) => rate(p, key, 'less'))}>
-        Less like this
-        <span>{like}</span>
-      </button>
+      {/* Stays open, so the choice and what it does can be seen. */}
+      <h3 id="rating-title">{like}</h3>
+      <div class="segments" role="group" aria-labelledby="rating-title">
+        {RATINGS.map(([value, label]) => (
+          <button key={label} type="button" aria-pressed={rating === value} onClick={() => update((p) => rate(p, key, value))}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <p class="note" aria-live="polite">
+        {ratingNote(rating, followsTeam)}
+      </p>
       {event.category === 'sports' &&
         event.entities.map((team) => {
           const follow = teamKey(event, team);
@@ -66,6 +73,11 @@ export function EventMenu({ item, now, prefs, update, onClose }: Common & { item
             </button>
           );
         })}
+      {event.links.source && (
+        <a class="action" href={event.links.source} target="_blank" rel="noopener noreferrer">
+          View on {sourceName(event.source)}
+        </a>
+      )}
       <button type="button" class="action" onClick={() => setWhy(true)}>
         Why is this here?
       </button>

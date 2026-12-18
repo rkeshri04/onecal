@@ -38,10 +38,11 @@ export async function runPipeline(
   now: Date,
   getText: AdapterContext['getText'],
   log: (message: string) => void = console.warn,
-): Promise<{ store: Store; data: DataFile }> {
+): Promise<{ store: Store; data: DataFile; errors: Record<string, string> }> {
   const { from, to } = fetchWindow(now);
   const context: AdapterContext = { from, to, getText, fetchedAt: now.toISOString() };
 
+  const errors: Record<string, string> = {};
   const results = await Promise.all(
     adapters.map(async ({ id, run }) => {
       const say = (message: string) => log(`${id}: ${message}`);
@@ -49,7 +50,9 @@ export async function runPipeline(
         const events = upcoming(validate(await run(context), say), from);
         return { id, stale: false, entry: { fetched_at: context.fetchedAt, events } };
       } catch (error) {
-        say(`failed, keeping last good data. ${error instanceof Error ? error.message : String(error)}`);
+        const reason = error instanceof Error ? error.message : String(error);
+        errors[id] = reason.replace(/\s+/g, ' ').slice(0, 200);
+        say(`failed, keeping last good data. ${reason}`);
         const last = previous[id];
         return { id, stale: true, entry: last && { ...last, events: upcoming(last.events, from) } };
       }
@@ -67,5 +70,5 @@ export async function runPipeline(
   }
   events.sort((a, b) => a.start_utc.localeCompare(b.start_utc) || a.id.localeCompare(b.id));
 
-  return { store, data: { generated_at: context.fetchedAt, sources, events } };
+  return { store, data: { generated_at: context.fetchedAt, sources, events }, errors };
 }

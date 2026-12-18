@@ -60,19 +60,6 @@
   text-align: right;
 }
 
-.action[aria-pressed='true'] {
-  font-weight: 600;
-}
-
-.action[aria-pressed='true']::after {
-  content: '';
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--ink);
-}
-
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -87,6 +74,21 @@
   border: 1px solid var(--line);
 }
 
+.segments {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--line);
+}
+
+.segments button {
+  min-height: 44px;
+}
+
+.segments button + button {
+  border-left: 1px solid var(--line);
+}
+
+.segments button[aria-pressed='true'],
 .chips button[aria-pressed='true'] {
   background: var(--ink);
   border-color: var(--ink);

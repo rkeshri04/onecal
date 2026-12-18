@@ -1,0 +1,117 @@
+{
+ "events": [
+  {
+   "id": "401874320",
+   "date": "2027-01-01T17:00Z",
+   "season": {
+    "type": 3,
+    "slug": "post-season"
+   },
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "links": [
+    {
+     "href": "https://www.espn.com/college-football/game/_/gameId/401874320/iowa-notre-dame"
+    }
+   ],
+   "competitions": [
+    {
+     "timeValid": true,
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "TNT"
+       ]
+      }
+     ],
+     "notes": [
+      {
+       "headline": "College Football Playoff Quarterfinal at the Goodyear Cotton Bowl Classic"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "shortDisplayName": "Notre Dame"
+       },
+       "curatedRank": {
+        "current": 3
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "shortDisplayName": "Iowa"
+       },
+       "curatedRank": {
+        "current": 11
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401874342",
+   "date": "2027-01-01T21:00Z",
+   "season": {
+    "type": 3,
+    "slug": "post-season"
+   },
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "links": [
+    {
+     "href": "https://www.espn.com/college-football/game/_/gameId/401874342/byu-georgia"
+    }
+   ],
+   "competitions": [
+    {
+     "timeValid": true,
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "ABC",
+        "ESPN"
+       ]
+      }
+     ],
+     "notes": [
+      {
+       "headline": "College Football Playoff Quarterfinal at the Chick-fil-A Peach Bowl"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "shortDisplayName": "Georgia"
+       },
+       "curatedRank": {
+        "current": 1
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "shortDisplayName": "BYU"
+       },
+       "curatedRank": {
+        "current": 8
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

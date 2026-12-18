@@ -1,8 +1,9 @@
 /** Every generated phrase on the page. */
 import type { Category, OneCalEvent, SourceStatus } from '../schema/event.ts';
 import { formatTime } from './dates.ts';
-import { likeKey, type Adjustment } from './prefs.ts';
+import { likeKey, type Adjustment, type Rating } from './prefs.ts';
 import { isSoon, SOON_POINTS, type Ranked, type Tier } from './rank.ts';
+import { SOURCE_NAMES, SOURCE_SUBJECTS } from './sources.ts';
 import type { Cluster, Part } from './timeline.ts';
 import { isUntimed } from './timing.ts';
 
@@ -50,9 +51,12 @@ const NOUNS: Record<Category, string> = {
   earnings: 'reports',
 };
 
+/** Leagues whose events aren't games. */
+const LEAGUE_NOUNS: Record<string, string> = { Cycling: 'stages' };
+
 export function clusterTitle(c: Cluster): string {
   const soccer = c.items.every((r) => r.event.title.includes(' v '));
-  const noun = soccer ? 'matches' : NOUNS[c.category];
+  const noun = LEAGUE_NOUNS[c.subcategory] ?? (soccer ? 'matches' : NOUNS[c.category]);
   const count = `${c.items.length}${c.more ? ' more' : ''} ${noun}`;
   return c.subcategory ? `${c.subcategory}, ${count}` : count;
 }
@@ -62,6 +66,7 @@ export function eventDetail(e: OneCalEvent): string | undefined {
     const impact = e.meta.impact === 'high' ? 'High impact. ' : '';
     return e.meta.previous ? `${impact}${e.meta.previous}` : impact.trim() || undefined;
   }
+  if (e.category === 'sports') return e.meta.note;
   if (e.category === 'launch') return e.meta.pad ? `${e.meta.vehicle} from ${e.meta.pad}` : e.meta.vehicle;
   return undefined;
 }
@@ -79,7 +84,10 @@ const midSentence = (s: string): string => s.replace(/^(?!Fed )[A-Z](?=[a-z])/, 
 
 /** `day` is "today" or "on Monday", for events whose time isn't known. */
 function untimedClause(e: OneCalEvent, day: string): string {
-  if (e.category === 'sports') return `${e.entities.join(' and ')} play ${day}`;
+  if (e.category === 'sports') {
+    return e.entities.length ? `${e.entities.join(' and ')} play ${day}` : `the ${e.title} is ${day}`;
+  }
+  if (e.category === 'earnings') return `${e.title} reports ${day}`;
   if (e.category === 'launch') return `${e.title.replace(/ flight \d+$/, '')} may launch ${day}`;
   if (e.category === 'econ') return `the ${midSentence(e.title)} is due ${day}`;
   return `${e.title} is ${day}`;
@@ -117,7 +125,8 @@ export function quietSentence(day: string, next: { label: string; event: Ranked 
   const lead = `Nothing big ${day}.`;
   if (!next) return lead;
   const { event: e, start } = next.event;
-  const article = e.category === 'econ' || e.category === 'motorsport' ? 'the ' : '';
+  const teamless = e.category === 'sports' && !e.entities.length;
+  const article = e.category === 'econ' || e.category === 'motorsport' || teamless ? 'the ' : '';
   const title = e.category === 'econ' ? midSentence(e.title) : e.title;
   const when = isUntimed(e) ? '' : ` at ${formatTime(start)}`;
   return `${lead} ${next.label} has ${article}${title}${when}.`;
@@ -147,7 +156,14 @@ export function likeName(key: string): string {
   const [category, name = ''] = key.split(/:(.*)/);
   if (category === 'econ') return name;
   if (category === 'earnings') return `${name} earnings`;
-  return `${name} ${NOUNS[category as Category]}`;
+  return `${name} ${LEAGUE_NOUNS[name] ?? NOUNS[category as Category]}`;
+}
+
+/** What the current choice does, under the Less, Normal, More control. */
+export function ratingNote(rating: Rating, followsTeam: boolean): string {
+  if (rating === 'more') return 'These rank higher for you.';
+  if (rating === null) return 'These are ranked as usual.';
+  return followsTeam ? 'These rank lower, except teams you follow.' : 'These rank lower for you.';
 }
 
 /** A followed team, league or category. */
@@ -159,15 +175,6 @@ export function followName(key: string): string {
 
 /* The "why is this here?" detail. */
 
-const SOURCE_NAMES: Record<string, string> = {
-  espn: 'ESPN',
-  ll2: 'Launch Library 2',
-  jolpica: 'Jolpica F1',
-  bls: 'Bureau of Labor Statistics',
-  bea: 'Bureau of Economic Analysis',
-  fomc: 'Federal Reserve',
-  nasdaq: 'Nasdaq',
-};
 export const sourceName = (source: string): string => SOURCE_NAMES[source] ?? source;
 
 const TIER_NAMES: Record<Tier, string> = {
@@ -200,17 +207,6 @@ export const likeLabel = (e: OneCalEvent): string => likeName(likeKey(e));
 
 /* Freshness. */
 
-const FEED_SUBJECTS: Record<string, string> = {
-  bls: 'jobs and price report dates',
-  bea: 'GDP report dates',
-  fomc: 'Fed meeting dates',
-  ll2: 'launch times',
-  'espn-nfl': 'NFL games',
-  'espn-nba': 'NBA games',
-  'espn-epl': 'Premier League matches',
-  jolpica: 'F1 sessions',
-};
-
 /** Older than this and the scheduled fetch has clearly stopped. */
 const OLD_MS = 12 * 3_600_000;
 
@@ -230,7 +226,7 @@ export function freshnessNotice(sources: SourceStatus[], generatedAt: string, no
     const old = now - Date.parse(generatedAt);
     return old > OLD_MS ? `Last updated ${age(old)}.` : null;
   }
-  const names = list.format(stale.map((s) => FEED_SUBJECTS[s.id] ?? s.id));
+  const names = list.format(stale.map((s) => SOURCE_SUBJECTS[s.id] ?? s.id));
   const text = `${capitalize(names)} couldn't be refreshed.`;
   const times = stale.flatMap((s) => (s.fetched_at ? [Date.parse(s.fetched_at)] : []));
   return times.length ? `${text} Showing what was there ${age(now - Math.min(...times))}.` : text;

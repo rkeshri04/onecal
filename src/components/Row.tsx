@@ -18,7 +18,7 @@ export interface RowContext {
 function Tag({ event: e }: { event: OneCalEvent }) {
   if (e.category === 'sports') return e.meta.channel ? <span class="tag">{e.meta.channel}</span> : null;
   if (e.category === 'motorsport') return <span class="tag">{e.meta.session}</span>;
-  if (e.category === 'earnings') {
+  if (e.category === 'earnings' && e.meta.when) {
     const label = e.meta.when === 'bmo' ? 'Before market open' : 'After market close';
     return (
       <abbr class="tag" title={label} aria-label={label}>
@@ -61,7 +61,7 @@ export function Row({ item, state, clockOffset, nextId, flash, onMenu }: Props) 
       <time dateTime={event.start_utc} aria-label={tbd ? 'Time to be decided' : formatFullTime(start)}>
         {tbd ? 'TBD' : formatTime(start)}
       </time>
-      <Glyph category={event.category} />
+      <Glyph category={event.category} league={event.subcategory} />
       <div class="body">
         <span class="title">
           {event.title}
