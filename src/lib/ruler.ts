@@ -1,6 +1,7 @@
 import type { Category } from '../schema/event.ts';
 import { dayFraction } from './dates.ts';
 import type { Entry } from './timeline.ts';
+import { isUntimed } from './timing.ts';
 
 export interface Mark {
   id: string;
@@ -18,7 +19,8 @@ const GAP = 25 / 1440;
 
 export function rulerMarks(entries: Entry[]): Mark[] {
   const free = new Array<number>(LANES).fill(0);
-  return [...entries]
+  return entries
+    .filter((e) => !isUntimed(e.kind === 'event' ? e.event : e.items[0]!.event))
     .sort((a, b) => a.start - b.start)
     .map((e) => {
       const at = dayFraction(e.start);

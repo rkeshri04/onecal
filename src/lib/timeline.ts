@@ -1,6 +1,7 @@
 import type { Category } from '../schema/event.ts';
 import { DURATION_MINUTES } from './durations.ts';
 import type { Ranked } from './rank.ts';
+import { isUntimed } from './timing.ts';
 
 export interface Cluster {
   kind: 'cluster';
@@ -15,7 +16,7 @@ export interface Cluster {
 
 export type Entry = ({ kind: 'event'; id: string } & Ranked) | Cluster;
 
-export type Part = 'live' | 'overnight' | 'morning' | 'afternoon' | 'tonight';
+export type Part = 'live' | 'overnight' | 'morning' | 'afternoon' | 'tonight' | 'anytime';
 
 export interface Section {
   part: Part;
@@ -37,6 +38,8 @@ export const partOfDay = (ms: number): Part => {
   if (h < 12) return 'morning';
   return h < 17 ? 'afternoon' : 'tonight';
 };
+
+const partOf = (r: Ranked): Part => (isUntimed(r.event) ? 'anytime' : partOfDay(r.start));
 
 export const isPast = (r: Ranked, now: number): boolean =>
   (r.event.end_utc ? Date.parse(r.event.end_utc) : r.start + DURATION_MINUTES[r.event.category] * 60_000) <= now;
@@ -67,7 +70,7 @@ const groupBy = (items: Ranked[], key: (r: Ranked) => string): [string, Ranked[]
   return [...groups];
 };
 
-const categoryKey = (r: Ranked) => `${partOfDay(r.start)}:${r.event.category}`;
+const categoryKey = (r: Ranked) => `${partOf(r)}:${r.event.category}`;
 const leagueKey = (r: Ranked) => `${categoryKey(r)}:${r.event.subcategory}`;
 
 /**
@@ -114,7 +117,7 @@ export function buildTimeline(ranked: Ranked[], now: number | null): Timeline {
 
   const upcoming: Section[] = running.length ? [{ part: 'live', entries: toEntries(running, 'live') }] : [];
   for (const entry of toEntries(ahead)) {
-    const part = partOfDay(entry.start);
+    const part = partOf(entry.kind === 'event' ? entry : entry.items[0]!);
     const last = upcoming.at(-1);
     if (last?.part === part) last.entries.push(entry);
     else upcoming.push({ part, entries: [entry] });

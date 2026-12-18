@@ -5,6 +5,7 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/timeline.css';
 import '../styles/layout.css';
+import '../styles/sheet.css';
 import App from '../components/App.tsx';
 ---
 
@@ -29,7 +30,7 @@ import App from '../components/App.tsx';
         const apply = () => {
           const night = forced === 'night' || (forced !== 'day' && dark.matches);
           document.documentElement.dataset.theme = night ? 'night' : 'day';
-          document.querySelector('meta[name="theme-color"]').content = night ? '#16202E' : '#F2F4F1';
+          document.querySelector('meta[name="theme-color"]').content = night ? '#101215' : '#F2F4F1';
         };
         dark.addEventListener('change', apply);
         apply();

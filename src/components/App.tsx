@@ -1,19 +1,26 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { Category, EventFile } from '../schema/event.ts';
-import { daySentence, quietSentence } from '../lib/copy.ts';
-import { bucketByDay } from '../lib/data.ts';
+import type { Category } from '../schema/event.ts';
+import { daySentence, freshnessNotice, quietSentence } from '../lib/copy.ts';
+import { bucketByDay, shiftToToday } from '../lib/data.ts';
 import { addDays, dayFraction, dayKey, formatLongDay, formatWeekdayLong, startOfDay } from '../lib/dates.ts';
 import { readParams } from '../lib/params.ts';
-import { rankDay, topEvents } from '../lib/rank.ts';
+import { toggled } from '../lib/prefs.ts';
+import { rankDay, topEvents, type Ranked } from '../lib/rank.ts';
 import { rulerMarks } from '../lib/ruler.ts';
 import { buildTimeline, type Entry } from '../lib/timeline.ts';
+import { isUntimed } from '../lib/timing.ts';
 import { useClock } from '../hooks/useClock.ts';
+import { useEvents } from '../hooks/useEvents.ts';
 import { useKeyboard } from '../hooks/useKeyboard.ts';
+import { usePrefs } from '../hooks/usePrefs.ts';
 import { useSky } from '../hooks/useSky.ts';
 import { useSwipe } from '../hooks/useSwipe.ts';
 import { DaySwitcher } from './DaySwitcher.tsx';
+import { SettingsGlyph } from './Glyph.tsx';
+import { CategoryMenu, EventMenu } from './Menus.tsx';
 import { Ruler } from './Ruler.tsx';
-import { Pulse, Sentence, UpNext } from './Summary.tsx';
+import { Settings } from './Settings.tsx';
+import { Interests, Pulse, Sentence, UpNext } from './Summary.tsx';
 import { Timeline } from './Timeline.tsx';
 
 const FLASH_MS = 1400;
@@ -27,10 +34,12 @@ const scrollToElement = (el: Element | null | undefined, block: ScrollLogicalPos
 const contains = (entry: Entry, id: string) =>
   entry.id === id || (entry.kind === 'cluster' && entry.items.some((r) => r.event.id === id));
 
+type OpenSheet = { item: Ranked } | { category: Category } | 'settings' | null;
+
 export default function App() {
   const [params] = useState(() => readParams(location.search));
-  const [file, setFile] = useState<EventFile | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [prefs, update] = usePrefs();
+  const [sheet, setSheet] = useState<OpenSheet>(null);
   const [offset, setOffset] = useState(0);
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const [active, setActive] = useState<string | null>(null);
@@ -40,15 +49,13 @@ export default function App() {
   const now = useClock(params.clockOffset);
   useSky(now);
 
-  useEffect(() => {
-    fetch(`/data/${params.fixture}.json`)
-      .then((r) => (r.ok ? (r.json() as Promise<EventFile>) : Promise.reject(new Error(r.statusText))))
-      .then(setFile, () => setFailed(true));
-  }, [params.fixture]);
-
   const todayKey = dayKey(new Date(now));
   const today = useMemo(() => startOfDay(new Date(now)), [todayKey]);
-  const days = useMemo(() => file && bucketByDay(file, today), [file, today]);
+  const { file, failed } = useEvents(params.fixture, todayKey);
+  const days = useMemo(
+    () => file && bucketByDay('anchor' in file ? shiftToToday(file.events, file.anchor, today) : file.events),
+    [file, today],
+  );
 
   const offsets = days ? [-1, 0, 1, 2, 3, 4, 5, 6].filter((n) => days.has(dayKey(addDays(today, n)))) : [0];
   const min = Math.min(0, ...offsets);
@@ -57,18 +64,18 @@ export default function App() {
   const date = addDays(today, offset);
   const isToday = offset === 0;
   const events = days?.get(dayKey(date)) ?? [];
-  const ranked = useMemo(() => rankDay(events, now), [days, offset, now]);
+  const ranked = useMemo(() => rankDay(events, now, prefs), [days, offset, now, prefs]);
   const timeline = useMemo(() => buildTimeline(ranked, isToday ? now : null), [ranked, isToday, now]);
   const marks = useMemo(() => rulerMarks([...timeline.earlier, ...timeline.upcoming.flatMap((s) => s.entries)]), [timeline]);
 
   const following = useMemo(() => {
     const nextDate = addDays(date, 1);
-    const items = topEvents(rankDay(days?.get(dayKey(nextDate)) ?? [], now), 3);
+    const items = topEvents(rankDay(days?.get(dayKey(nextDate)) ?? [], now, prefs), 3);
     return { heading: isToday ? 'Tomorrow' : formatWeekdayLong(nextDate), items };
-  }, [days, offset, now]);
+  }, [days, offset, now, prefs]);
 
   const heroes = ranked.filter((r) => r.tier === 1);
-  const next = isToday ? (heroes.find((r) => r.start > now && r.event.time_precision !== 'tbd') ?? null) : null;
+  const next = isToday ? (heroes.find((r) => r.start > now && !isUntimed(r.event)) ?? null) : null;
 
   const changeDay = useCallback(
     (to: number) => {
@@ -153,6 +160,10 @@ export default function App() {
     document.querySelector('.ruler-now')?.animate([{ top: '0%' }, {}], timing);
   }, [days]);
 
+  const openMenu = useCallback((item: Ranked) => setSheet({ item }), []);
+  const closeMenu = useCallback(() => setSheet(null), []);
+  const follow = (key: string) => update((p) => ({ ...p, follows: toggled(p.follows, key) }));
+
   /** Rows inside a cluster share the cluster's bar on the ruler. */
   const linkRow = (e: Event) => {
     const target = e.target as Element;
@@ -161,15 +172,15 @@ export default function App() {
   };
 
   if (failed) return <p class="status">Events couldn't be loaded. Check your connection and reload.</p>;
-  if (!days) return null;
+  if (!file || !days) return null;
 
-  const clauses = daySentence(heroes.sort((a, b) => a.start - b.start), now);
+  const dayName = isToday ? 'today' : `on ${formatWeekdayLong(date)}`;
+  const clauses = daySentence(heroes.sort((a, b) => a.start - b.start), now, dayName);
+  const notice = 'sources' in file ? freshnessNotice(file.sources, file.generated_at, now) : null;
+  const present = [...new Set(events.map((e) => e.category))];
   const headline = topEvents(following.items, 1)[0];
   const quiet = events.length
-    ? quietSentence(
-        isToday ? 'today' : `on ${formatWeekdayLong(date)}`,
-        headline ? { label: following.heading, event: headline } : null,
-      )
+    ? quietSentence(dayName, headline ? { label: following.heading, event: headline } : null)
     : 'Nothing on this day.';
 
   return (
@@ -179,10 +190,17 @@ export default function App() {
         <div class="summary">
           <header>
             <h1>{formatLongDay(date)}</h1>
+            <button type="button" class="settings" aria-label="Settings" onClick={() => setSheet('settings')}>
+              <SettingsGlyph />
+            </button>
             <DaySwitcher today={today} offset={offset} min={min} max={max} onChange={changeDay} />
           </header>
           <Sentence clauses={clauses} quiet={quiet} onJump={reveal} />
-          <Pulse ranked={ranked} onPick={pickCategory} />
+          {notice && <p class="notice">{notice}</p>}
+          <Pulse events={events} muted={prefs.muted} onPick={pickCategory} onMenu={(category) => setSheet({ category })} />
+          {!prefs.asked && (
+            <Interests follows={prefs.follows} onToggle={follow} onDone={() => update((p) => ({ ...p, asked: true }))} />
+          )}
           {next && <UpNext item={next} clockOffset={params.clockOffset} />}
         </div>
         <main ref={main} onPointerOver={linkRow} onFocusIn={linkRow} onPointerLeave={() => setActive(null)} {...swipe}>
@@ -196,9 +214,17 @@ export default function App() {
             clockOffset={params.clockOffset}
             nextId={next?.event.id ?? null}
             flash={flash}
+            onMenu={openMenu}
           />
         </main>
       </div>
+      {sheet === 'settings' && <Settings prefs={prefs} update={update} onClose={closeMenu} />}
+      {sheet && sheet !== 'settings' && 'item' in sheet && (
+        <EventMenu item={sheet.item} now={now} prefs={prefs} update={update} onClose={closeMenu} />
+      )}
+      {sheet && sheet !== 'settings' && 'category' in sheet && (
+        <CategoryMenu category={sheet.category} present={present} prefs={prefs} update={update} onClose={closeMenu} />
+      )}
     </>
   );
 }

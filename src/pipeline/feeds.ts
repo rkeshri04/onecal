@@ -1,5 +1,6 @@
 /** The ICS subscribe feeds: one per category and one per league or agency. */
 import { DURATION_MINUTES } from '../lib/durations.ts';
+import { FEED_LIST } from '../lib/feed-list.ts';
 import { writeIcs, type IcsEntry } from '../lib/ics.ts';
 import type { OneCalEvent } from '../schema/event.ts';
 import type { Store } from './run.ts';
@@ -9,26 +10,16 @@ interface Feed {
   includes: (event: OneCalEvent) => boolean;
 }
 
-const category = (id: OneCalEvent['category'], name: string): [string, Feed] => [id, { name, includes: (e) => e.category === id }];
-const league = (slug: string, subcategory: string): [string, Feed] => [
-  slug,
-  { name: subcategory, includes: (e) => e.subcategory === subcategory },
-];
-
-/** A fixed list, so a subscribed URL never disappears during a quiet week. */
-export const FEEDS: Record<string, Feed> = Object.fromEntries([
-  category('sports', 'Sports'),
-  category('econ', 'Economy'),
-  category('launch', 'Launches'),
-  category('motorsport', 'Motorsport'),
-  league('nfl', 'NFL'),
-  league('nba', 'NBA'),
-  league('premier-league', 'Premier League'),
-  league('bls', 'BLS'),
-  league('bea', 'BEA'),
-  league('fomc', 'FOMC'),
-  league('f1', 'F1'),
-]);
+export const FEEDS: Record<string, Feed> = Object.fromEntries(
+  FEED_LIST.map((feed) => [
+    feed.slug,
+    {
+      name: feed.name,
+      includes: (e: OneCalEvent) =>
+        'category' in feed ? e.category === feed.category : e.subcategory === feed.subcategory,
+    },
+  ]),
+);
 
 function toEntry(e: OneCalEvent): IcsEntry {
   const allDay = e.time_precision === 'day' || e.time_precision === 'tbd';

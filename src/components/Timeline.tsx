@@ -2,6 +2,7 @@ import { clusterTitle, OTHER_DAY_PART_NAMES, PART_NAMES } from '../lib/copy.ts';
 import { formatTime } from '../lib/dates.ts';
 import type { Ranked } from '../lib/rank.ts';
 import { isPast, type Entry, type Timeline as TimelineData } from '../lib/timeline.ts';
+import { isUntimed } from '../lib/timing.ts';
 import { Fold } from './Fold.tsx';
 import { Chevron, Glyph } from './Glyph.tsx';
 import { Row, type RowContext } from './Row.tsx';
@@ -32,7 +33,7 @@ export function Timeline({ timeline, now, over, open, onToggle, preview, ...cont
         id={entry.id}
         open={open.has(entry.id)}
         onToggle={onToggle}
-        time={formatTime(entry.start)}
+        time={isUntimed(entry.items[0]!.event) ? 'TBD' : formatTime(entry.start)}
         glyph={<Glyph category={entry.category} />}
         label={clusterTitle(entry)}
         class={`cluster ${context.flash === entry.category ? 'flash' : ''}`}

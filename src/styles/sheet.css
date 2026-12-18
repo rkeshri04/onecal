@@ -1,0 +1,132 @@
+/* Menus, the "why" detail and settings. */
+.sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 85dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 16px 16px 0 0;
+  background: var(--surface);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+
+.sheet::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+.sheet-body {
+  padding: 8px var(--margin) max(16px, env(safe-area-inset-bottom));
+}
+
+.sheet header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.sheet header h2 {
+  font: 600 var(--title) var(--family);
+  overflow-wrap: anywhere;
+}
+
+.sheet header .action {
+  width: auto;
+  color: var(--muted);
+}
+
+.sheet h3 {
+  margin: 16px 0 4px;
+  font: 600 var(--body) var(--family);
+}
+
+.action {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  text-align: left;
+  text-decoration: none;
+}
+
+.action span {
+  color: var(--muted);
+  font: var(--meta) var(--family);
+  text-align: right;
+}
+
+.action[aria-pressed='true'] {
+  font-weight: 600;
+}
+
+.action[aria-pressed='true']::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chips button {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+}
+
+.chips button[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.sheet dl {
+  margin: 8px 0;
+}
+
+.sheet dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 4px 0;
+}
+
+.sheet dd {
+  margin: 0;
+}
+
+.sheet dl div:last-child {
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.note {
+  padding: 4px 0;
+  color: var(--muted);
+}
+
+.feeds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+}
+
+@media (min-width: 600px) {
+  .sheet {
+    margin: auto;
+    border-radius: 16px;
+  }
+}

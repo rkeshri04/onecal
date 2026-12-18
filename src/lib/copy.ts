@@ -1,8 +1,10 @@
 /** Every generated phrase on the page. */
-import type { Category, OneCalEvent } from '../schema/event.ts';
+import type { Category, OneCalEvent, SourceStatus } from '../schema/event.ts';
 import { formatTime } from './dates.ts';
-import type { Ranked } from './rank.ts';
+import { likeKey, type Adjustment } from './prefs.ts';
+import { isSoon, SOON_POINTS, type Ranked, type Tier } from './rank.ts';
 import type { Cluster, Part } from './timeline.ts';
+import { isUntimed } from './timing.ts';
 
 export const CATEGORY_NAMES: Record<Category, string> = {
   sports: 'Sports',
@@ -18,6 +20,7 @@ export const PART_NAMES: Record<Part, string> = {
   morning: 'This morning',
   afternoon: 'This afternoon',
   tonight: 'Tonight',
+  anytime: 'Time to be decided',
 };
 
 /** Headings for days other than today, where "this" and "tonight" would be wrong. */
@@ -27,6 +30,7 @@ export const OTHER_DAY_PART_NAMES: Record<Part, string> = {
   morning: 'Morning',
   afternoon: 'Afternoon',
   tonight: 'Evening',
+  anytime: 'Time to be decided',
 };
 
 /** Present and past verbs for a league's games, plus the countdown wording. */
@@ -73,10 +77,18 @@ const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
 /** "Jobs report" reads as "the jobs report"; "CPI report" and "Fed rate decision" keep their capitals. */
 const midSentence = (s: string): string => s.replace(/^(?!Fed )[A-Z](?=[a-z])/, (c) => c.toLowerCase());
 
-function clause({ event: e, start }: Ranked, now: number): string {
+/** `day` is "today" or "on Monday", for events whose time isn't known. */
+function untimedClause(e: OneCalEvent, day: string): string {
+  if (e.category === 'sports') return `${e.entities.join(' and ')} play ${day}`;
+  if (e.category === 'launch') return `${e.title.replace(/ flight \d+$/, '')} may launch ${day}`;
+  if (e.category === 'econ') return `the ${midSentence(e.title)} is due ${day}`;
+  return `${e.title} is ${day}`;
+}
+
+function clause({ event: e, start }: Ranked, now: number, day: string): string {
+  if (isUntimed(e)) return untimedClause(e, day);
   const past = start <= now;
   const at = `at ${formatTime(start)}`;
-  const timed = e.time_precision === 'exact' || e.time_precision === 'hour';
   switch (e.category) {
     case 'sports': {
       const [present, done] = GAME_VERBS[e.subcategory] ?? KICKOFF;
@@ -89,7 +101,7 @@ function clause({ event: e, start }: Ranked, now: number): string {
     }
     case 'launch': {
       const name = e.title.replace(/ flight \d+$/, '');
-      return timed ? `${name} ${past ? 'launched' : 'launches'} ${at}` : `${name} may launch today`;
+      return `${name} ${past ? 'launched' : 'launches'} ${at}`;
     }
     case 'motorsport':
       return `the ${e.title} ${past ? 'started' : 'starts'} ${at}`;
@@ -107,7 +119,7 @@ export function quietSentence(day: string, next: { label: string; event: Ranked 
   const { event: e, start } = next.event;
   const article = e.category === 'econ' || e.category === 'motorsport' ? 'the ' : '';
   const title = e.category === 'econ' ? midSentence(e.title) : e.title;
-  const when = e.time_precision === 'tbd' ? '' : ` at ${formatTime(start)}`;
+  const when = isUntimed(e) ? '' : ` at ${formatTime(start)}`;
   return `${lead} ${next.label} has ${article}${title}${when}.`;
 }
 
@@ -118,9 +130,9 @@ export interface Clause {
   tail: string;
 }
 
-export function daySentence(heroes: Ranked[], now: number): Clause[] {
+export function daySentence(heroes: Ranked[], now: number, day = 'today'): Clause[] {
   return heroes.map((hero, i) => {
-    const text = clause(hero, now);
+    const text = clause(hero, now, day);
     const left = heroes.length - 1 - i;
     return {
       id: hero.event.id,
@@ -128,4 +140,98 @@ export function daySentence(heroes: Ranked[], now: number): Clause[] {
       tail: left === 0 ? '.' : left > 1 ? ', ' : heroes.length > 2 ? ', and ' : ' and ',
     };
   });
+}
+
+/** What "more like this" refers to, e.g. "NBA games". */
+export function likeName(key: string): string {
+  const [category, name = ''] = key.split(/:(.*)/);
+  if (category === 'econ') return name;
+  if (category === 'earnings') return `${name} earnings`;
+  return `${name} ${NOUNS[category as Category]}`;
+}
+
+/** A followed team, league or category. */
+export function followName(key: string): string {
+  const [kind, ...rest] = key.split(':');
+  if (kind === 'category') return CATEGORY_NAMES[rest[0] as Category];
+  return rest.at(-1)!;
+}
+
+/* The "why is this here?" detail. */
+
+const SOURCE_NAMES: Record<string, string> = {
+  espn: 'ESPN',
+  ll2: 'Launch Library 2',
+  jolpica: 'Jolpica F1',
+  bls: 'Bureau of Labor Statistics',
+  bea: 'Bureau of Economic Analysis',
+  fomc: 'Federal Reserve',
+  nasdaq: 'Nasdaq',
+};
+export const sourceName = (source: string): string => SOURCE_NAMES[source] ?? source;
+
+const TIER_NAMES: Record<Tier, string> = {
+  1: 'Headline of the day',
+  2: 'Full row',
+  3: 'Short row',
+  4: 'Low enough to be grouped',
+};
+
+const REASONS: Record<Adjustment['reason'], (key: string) => string> = {
+  team: (key) => `You follow the ${followName(key)}`,
+  topic: (key) => `You follow ${followName(key)}`,
+  more: (key) => `You asked for more ${likeName(key)}`,
+  less: (key) => `You asked for fewer ${likeName(key)}`,
+};
+
+export function explain(item: Ranked, personal: Adjustment[], now: number): { lines: [string, string][]; shown: string } {
+  const signed = (n: number) => (n < 0 ? `−${-n}` : `+${n}`);
+  const lines: [string, string][] = [
+    [`Importance from ${sourceName(item.event.source)}`, String(item.event.importance_base)],
+    ...personal.map((a): [string, string] => [REASONS[a.reason](a.key), signed(a.points)]),
+  ];
+  if (isSoon(item.event, now)) lines.push(['Starts within two hours', signed(SOON_POINTS)]);
+  const total = item.weight + (isSoon(item.event, now) ? SOON_POINTS : 0);
+  lines.push(['Score', String(total)]);
+  return { lines, shown: TIER_NAMES[item.tier] };
+}
+
+export const likeLabel = (e: OneCalEvent): string => likeName(likeKey(e));
+
+/* Freshness. */
+
+const FEED_SUBJECTS: Record<string, string> = {
+  bls: 'jobs and price report dates',
+  bea: 'GDP report dates',
+  fomc: 'Fed meeting dates',
+  ll2: 'launch times',
+  'espn-nfl': 'NFL games',
+  'espn-nba': 'NBA games',
+  'espn-epl': 'Premier League matches',
+  jolpica: 'F1 sessions',
+};
+
+/** Older than this and the scheduled fetch has clearly stopped. */
+const OLD_MS = 12 * 3_600_000;
+
+function age(ms: number): string {
+  const hours = Math.floor(ms / 3_600_000);
+  if (hours < 1) return 'less than an hour ago';
+  if (hours < 48) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
+  return `${Math.floor(hours / 24)} days ago`;
+}
+
+const list = new Intl.ListFormat('en-US');
+
+/** Null when everything is fresh. */
+export function freshnessNotice(sources: SourceStatus[], generatedAt: string, now: number): string | null {
+  const stale = sources.filter((s) => s.stale);
+  if (!stale.length) {
+    const old = now - Date.parse(generatedAt);
+    return old > OLD_MS ? `Last updated ${age(old)}.` : null;
+  }
+  const names = list.format(stale.map((s) => FEED_SUBJECTS[s.id] ?? s.id));
+  const text = `${capitalize(names)} couldn't be refreshed.`;
+  const times = stale.flatMap((s) => (s.fetched_at ? [Date.parse(s.fetched_at)] : []));
+  return times.length ? `${text} Showing what was there ${age(now - Math.min(...times))}.` : text;
 }

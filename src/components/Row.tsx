@@ -1,15 +1,18 @@
 import type { Category, OneCalEvent } from '../schema/event.ts';
+import { longPress } from '../hooks/longPress.ts';
 import { eventDetail } from '../lib/copy.ts';
 import { formatFullTime, formatTime } from '../lib/dates.ts';
 import type { Ranked } from '../lib/rank.ts';
+import { isUntimed } from '../lib/timing.ts';
 import { Countdown, WatchLink } from './Countdown.tsx';
-import { Glyph } from './Glyph.tsx';
+import { Glyph, MoreGlyph } from './Glyph.tsx';
 
 export interface RowContext {
   clockOffset: number;
   /** The next hero still to start, which gets the surface. */
   nextId: string | null;
   flash: Category | null;
+  onMenu: (item: Ranked) => void;
 }
 
 function Tag({ event: e }: { event: OneCalEvent }) {
@@ -31,18 +34,30 @@ interface Props extends RowContext {
   state?: 'past' | 'preview';
 }
 
-export function Row({ item, state, clockOffset, nextId, flash }: Props) {
+export function Row({ item, state, clockOffset, nextId, flash, onMenu }: Props) {
   const { event, start, tier } = item;
   const next = !state && event.id === nextId;
   const compact = !next && (tier > 2 || state === 'preview');
   const detail = compact ? undefined : eventDetail(event);
   const launch = event.category === 'launch' && !compact && !state;
-  const tbd = event.time_precision === 'tbd';
+  const tbd = isUntimed(event);
+  const menu = () => onMenu(item);
 
   const classes = ['row', `tier-${tier}`, compact && 'compact', next && 'next', state, flash === event.category && 'flash'];
 
   return (
-    <li class={classes.filter(Boolean).join(' ')} data-row data-id={event.id} tabIndex={-1}>
+    <li
+      class={classes.filter(Boolean).join(' ')}
+      data-row
+      data-id={event.id}
+      tabIndex={-1}
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' || e.target !== e.currentTarget) return;
+        e.preventDefault();
+        menu();
+      }}
+      {...longPress(menu)}
+    >
       <time dateTime={event.start_utc} aria-label={tbd ? 'Time to be decided' : formatFullTime(start)}>
         {tbd ? 'TBD' : formatTime(start)}
       </time>
@@ -61,6 +76,9 @@ export function Row({ item, state, clockOffset, nextId, flash }: Props) {
         )}
       </div>
       <Tag event={event} />
+      <button type="button" class="more" aria-label={`Options for ${event.title}`} onClick={menu}>
+        <MoreGlyph />
+      </button>
     </li>
   );
 }

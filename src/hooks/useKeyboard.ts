@@ -16,14 +16,14 @@ function moveFocus(delta: number): void {
   target?.focus();
 }
 
-/** ← → change day, J K move between rows, T jumps to now. Enter is native on buttons. */
+/** ← → change day, J K move between rows, T jumps to now. Enter is native on buttons and opens a row's menu. */
 export function useKeyboard(actions: Actions): void {
   const latest = useRef(actions);
   latest.current = actions;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
       const key = e.key.toLowerCase();
       if (key === 'arrowleft') latest.current.day(-1);
       else if (key === 'arrowright') latest.current.day(1);

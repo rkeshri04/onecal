@@ -1,4 +1,6 @@
 import type { OneCalEvent } from '../schema/event.ts';
+import { adjustments, NO_PREFS, type Prefs } from './prefs.ts';
+import { isUntimed, startMs } from './timing.ts';
 
 /** 1 hero, 2 standard, 3 compact, 4 may be clustered. */
 export type Tier = 1 | 2 | 3 | 4;
@@ -6,38 +8,51 @@ export type Tier = 1 | 2 | 3 | 4;
 export interface Ranked {
   event: OneCalEvent;
   start: number;
+  /** Importance plus the reader's preferences. It doesn't change with the clock. */
+  weight: number;
+  /** Weight plus the proximity bump. */
   score: number;
   tier: Tier;
 }
 
+export const SOON_POINTS = 10;
 const SOON_MS = 2 * 3_600_000;
 const QUOTA = { hero: 3, standard: 7, compact: 6 };
 const FLOOR = { hero: 70, standard: 50, compact: 35 };
 
-/**
- * score = importance_base + proximity bump (starting within 2h).
- * Heroes come from importance alone so the day sentence doesn't change as the clock moves.
- * Followed-team and muted-category modifiers are not built yet.
- */
-export function rankDay(events: OneCalEvent[], now: number): Ranked[] {
-  const ranked: Ranked[] = events.map((event) => {
-    const start = Date.parse(event.start_utc);
-    const soon = start >= now && start - now <= SOON_MS;
-    return { event, start, score: event.importance_base + (soon ? 10 : 0), tier: 4 };
-  });
+export const isSoon = (e: OneCalEvent, now: number): boolean => {
+  const until = startMs(e) - now;
+  return !isUntimed(e) && until >= 0 && until <= SOON_MS;
+};
 
-  const byImportance = [...ranked].sort(
-    (a, b) => b.event.importance_base - a.event.importance_base || a.start - b.start,
-  );
-  for (const r of byImportance.slice(0, QUOTA.hero)) {
-    if (r.event.importance_base >= FLOOR.hero) r.tier = 1;
+/**
+ * score = importance_base + followed or liked boost − disliked penalty + proximity bump.
+ * Muted categories are left out altogether. Heroes ignore the bump, so the day sentence
+ * doesn't change as the clock moves. A followed team's game is always at least tier 2.
+ */
+export function rankDay(events: OneCalEvent[], now: number, prefs: Prefs = NO_PREFS): Ranked[] {
+  const followedTeam = new Set<Ranked>();
+  const ranked: Ranked[] = [];
+  for (const event of events) {
+    if (prefs.muted.includes(event.category)) continue;
+    const personal = adjustments(event, prefs);
+    const weight = personal.reduce((sum, a) => sum + a.points, event.importance_base);
+    const score = weight + (isSoon(event, now) ? SOON_POINTS : 0);
+    const item: Ranked = { event, start: startMs(event), weight, score, tier: 4 };
+    if (personal.some((a) => a.reason === 'team')) followedTeam.add(item);
+    ranked.push(item);
+  }
+
+  const byWeight = [...ranked].sort((a, b) => b.weight - a.weight || a.start - b.start);
+  for (const r of byWeight.slice(0, QUOTA.hero)) {
+    if (r.weight >= FLOOR.hero) r.tier = 1;
   }
 
   let standard = 0;
   let compact = 0;
   for (const r of [...ranked].sort((a, b) => b.score - a.score || a.start - b.start)) {
     if (r.tier === 1) continue;
-    if (r.score >= FLOOR.standard && standard < QUOTA.standard) {
+    if (followedTeam.has(r) || (r.score >= FLOOR.standard && standard < QUOTA.standard)) {
       r.tier = 2;
       standard++;
     } else if (r.score >= FLOOR.compact && compact < QUOTA.compact) {
@@ -51,6 +66,6 @@ export function rankDay(events: OneCalEvent[], now: number): Ranked[] {
 
 export const topEvents = (ranked: Ranked[], count: number): Ranked[] =>
   [...ranked]
-    .sort((a, b) => b.event.importance_base - a.event.importance_base || a.start - b.start)
+    .sort((a, b) => b.weight - a.weight || a.start - b.start)
     .slice(0, count)
     .sort((a, b) => a.start - b.start);

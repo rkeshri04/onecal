@@ -4,7 +4,7 @@ import insane from '../src/fixtures/insane.json' with { type: 'json' };
 import normal from '../src/fixtures/normal.json' with { type: 'json' };
 import quiet from '../src/fixtures/quiet.json' with { type: 'json' };
 import { daySentence, quietSentence } from '../src/lib/copy.ts';
-import { bucketByDay } from '../src/lib/data.ts';
+import { bucketByDay, shiftToToday } from '../src/lib/data.ts';
 import { dayKey, formatDuration } from '../src/lib/dates.ts';
 import { buildEventFile, type FixtureDay } from '../src/lib/fixtures.ts';
 import { rankDay } from '../src/lib/rank.ts';
@@ -15,7 +15,7 @@ import { buildTimeline, toEntries } from '../src/lib/timeline.ts';
 process.env['TZ'] = 'America/New_York';
 const file = buildEventFile('insane', { quiet, normal, insane } as Record<'quiet' | 'normal' | 'insane', FixtureDay>);
 const today = new Date(2027, 2, 13);
-const days = bucketByDay(file, today);
+const days = bucketByDay(shiftToToday(file.events, file.anchor, today));
 const events = days.get(dayKey(today))!;
 const at = (h: number) => new Date(2027, 2, 13, h).getTime();
 

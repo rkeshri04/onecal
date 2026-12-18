@@ -51,3 +51,17 @@ export const Chevron = () => (
     <path d="m4 6 4 4 4-4" />
   </Svg>
 );
+
+export const SettingsGlyph = () => (
+  <Svg class="settings-glyph">
+    <path d="M1.5 4.5h7M12.5 4.5h2M1.5 11.5h2M7.5 11.5h7" />
+    <circle cx="10.5" cy="4.5" r="2" />
+    <circle cx="5.5" cy="11.5" r="2" />
+  </Svg>
+);
+
+export const MoreGlyph = () => (
+  <Svg class="more-glyph">
+    <path d="M3 8h.01M8 8h.01M13 8h.01" stroke-width="2.5" />
+  </Svg>
+);

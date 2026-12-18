@@ -30,11 +30,11 @@
 }
 
 :root[data-theme='night'] {
-  --bg: #16202e;
-  --ink: #e4e8ee;
-  --muted: #8a94a3;
-  --line: #2c3a4f;
-  --surface: #1e2a3b;
+  --bg: #101215;
+  --ink: #e6e8eb;
+  --muted: #8f959e;
+  --line: #2a2e34;
+  --surface: #1a1d22;
   --sports: #7fb08c;
   --econ: #86a6d6;
   --launch: #a898d8;
