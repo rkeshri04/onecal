@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Schibsted Grotesk">
+  <!-- The link preview. Export to public/og.png at 1200x630 after editing. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2f5a"/>
+      <stop offset=".27" stop-color="#e9a6a0"/>
+      <stop offset=".45" stop-color="#8db8e0"/>
+      <stop offset=".62" stop-color="#8db8e0"/>
+      <stop offset=".77" stop-color="#e8a14a"/>
+      <stop offset="1" stop-color="#3c3a6e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#f2f4f1"/>
+  <rect width="28" height="630" fill="url(#sky)"/>
+  <text x="110" y="132" font-size="40" fill="#616972">OneCal</text>
+  <g font-size="82" fill="#1e242b">
+    <text x="106" y="258">What's happening today,</text>
+    <text x="106" y="356">and when.</text>
+  </g>
+  <path d="M28 438h1172" stroke="#4f86b8" stroke-width="6"/>
+  <circle cx="28" cy="438" r="16" fill="#4f86b8"/>
+  <g font-size="36" fill="#616972">
+    <text x="110" y="526">Games, economic releases, launches and races,</text>
+    <text x="110" y="576">in your time zone.</text>
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+{
+  "extends": "astro/tsconfigs/strictest",
+  "include": ["sw.ts"],
+  "exclude": [],
+  "compilerOptions": {
+    "lib": ["es2023", "webworker"],
+    "types": [],
+    "noEmit": true
+  }
+}

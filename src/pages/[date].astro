@@ -1,0 +1,17 @@
+---
+/** Share links: a page per day around the build date, so each has its own link preview. */
+import type { GetStaticPaths } from 'astro';
+import Today from '../layouts/Today.astro';
+import { parseDayPath } from '../lib/day-link.ts';
+import { addDays, dayKey, formatLongDay } from '../lib/dates.ts';
+
+export const getStaticPaths = (() => {
+  const built = new Date();
+  // Wider than the day switcher, so links work in every time zone until the next build.
+  return Array.from({ length: 13 }, (_, i) => ({ params: { date: dayKey(addDays(built, i - 3)) } }));
+}) satisfies GetStaticPaths;
+
+const date = parseDayPath(`/${Astro.params.date}`)!;
+---
+
+<Today title={`OneCal: ${formatLongDay(date)}`} />

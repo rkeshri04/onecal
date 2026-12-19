@@ -119,4 +119,9 @@ test('the freshness notice names what is stale', () => {
     "Launch times couldn't be refreshed. Showing what was there 3 hours ago.",
   );
   assert.equal(freshnessNotice([], '2027-01-08T12:00:00Z', at), 'Last updated 2 days ago.');
+  // Offline, the age is always shown, however fresh the copy is.
+  assert.equal(
+    freshnessNotice([], new Date(at - 3 * 3_600_000).toISOString(), at, true),
+    "You're offline. Updated 3 hours ago.",
+  );
 });

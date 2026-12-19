@@ -120,12 +120,6 @@
   color: var(--muted);
 }
 
-.feeds {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 16px;
-}
-
 @media (min-width: 600px) {
   .sheet {
     margin: auto;

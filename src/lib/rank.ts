@@ -18,7 +18,9 @@ export interface Ranked {
 export const SOON_POINTS = 10;
 const SOON_MS = 2 * 3_600_000;
 const QUOTA = { hero: 3, standard: 7, compact: 6 };
-const FLOOR = { hero: 70, standard: 50, compact: 35 };
+const FLOOR = { hero: 50, standard: 50, compact: 35 };
+/** From here a game is a headline in its own right; below it, one stands in for its whole league. */
+const BIG = 70;
 
 export const isSoon = (e: OneCalEvent, now: number): boolean => {
   const until = startMs(e) - now;
@@ -44,8 +46,15 @@ export function rankDay(events: OneCalEvent[], now: number, prefs: Prefs = NO_PR
   }
 
   const byWeight = [...ranked].sort((a, b) => b.weight - a.weight || a.start - b.start);
-  for (const r of byWeight.slice(0, QUOTA.hero)) {
-    if (r.weight >= FLOOR.hero) r.tier = 1;
+  const headlined = new Set<string>();
+  for (const r of byWeight) {
+    if (headlined.size === QUOTA.hero || r.weight < FLOOR.hero) break;
+    // Games are interchangeable in a way that two economic releases aren't.
+    const league = r.event.category === 'sports' ? r.event.subcategory : r.event.id;
+    if (r.weight < BIG && headlined.has(league)) continue;
+    r.tier = 1;
+    // Big events each take a place, even from the same league.
+    headlined.add(headlined.has(league) ? r.event.id : league);
   }
 
   let standard = 0;

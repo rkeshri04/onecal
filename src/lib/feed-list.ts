@@ -1,4 +1,4 @@
-/** The ICS subscribe feeds, shared by the build and the settings sheet. */
+/** The ICS subscribe feeds, shared by the build and the calendar page. */
 import type { Category } from '../schema/event.ts';
 
 export type FeedInfo = { slug: string; name: string } & ({ category: Category } | { subcategory: string });

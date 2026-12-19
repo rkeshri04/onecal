@@ -7,26 +7,40 @@ import { Countdown, WatchLink } from './Countdown.tsx';
 import { Glyph } from './Glyph.tsx';
 import { Chips } from './Settings.tsx';
 
-export function Sentence({ clauses, quiet, onJump }: { clauses: Clause[]; quiet: string; onJump: (id: string) => void }) {
-  if (!clauses.length) return <p class="sentence">{quiet}</p>;
+interface SentenceProps {
+  clauses: Clause[];
+  quiet: string;
+  slate: { id: string; text: string } | null;
+  onJump: (id: string) => void;
+}
+
+export function Sentence({ clauses, quiet, slate, onJump }: SentenceProps) {
+  const jump = (id: string, text: string) => (
+    <a
+      key={id}
+      href={`#${id}`}
+      onClick={(e) => {
+        e.preventDefault();
+        onJump(id);
+      }}
+    >
+      {text}
+    </a>
+  );
   return (
-    <p class="sentence">
-      {clauses.map((c) => (
-        <>
-          <a
-            key={c.id}
-            href={`#${c.id}`}
-            onClick={(e) => {
-              e.preventDefault();
-              onJump(c.id);
-            }}
-          >
-            {c.text}
-          </a>
-          {c.tail}
-        </>
-      ))}
-    </p>
+    <>
+      <p class="sentence">
+        {clauses.length
+          ? clauses.map((c) => (
+              <>
+                {jump(c.id, c.text)}
+                {c.tail}
+              </>
+            ))
+          : quiet}
+      </p>
+      {slate && <p class="slate">{jump(slate.id, slate.text)}</p>}
+    </>
   );
 }
 

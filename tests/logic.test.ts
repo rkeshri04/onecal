@@ -3,9 +3,10 @@ import { test } from 'node:test';
 import insane from '../src/fixtures/insane.json' with { type: 'json' };
 import normal from '../src/fixtures/normal.json' with { type: 'json' };
 import quiet from '../src/fixtures/quiet.json' with { type: 'json' };
-import { clusterTitle, daySentence, likeName, quietSentence } from '../src/lib/copy.ts';
+import { clusterTitle, daySentence, likeName, quietSentence, slateNote } from '../src/lib/copy.ts';
 import { bucketByDay, shiftToToday } from '../src/lib/data.ts';
 import { dayKey, formatDuration } from '../src/lib/dates.ts';
+import { dayPath, parseDayPath } from '../src/lib/day-link.ts';
 import { buildEventFile, type FixtureDay } from '../src/lib/fixtures.ts';
 import { rankDay } from '../src/lib/rank.ts';
 import { MARK_GAP, rulerMarks } from '../src/lib/ruler.ts';
@@ -112,4 +113,28 @@ test('ruler marks never overlap, and every timed row is on one', () => {
   const timed = entries.filter((e) => (e.kind === 'event' ? e.event : e.items[0]!.event).time_precision === 'exact');
   const covered = new Set(marks.flatMap((m) => m.ids));
   assert.ok(timed.every((e) => covered.has(e.id)));
+});
+
+test('a day link round-trips and rejects dates that do not exist', () => {
+  assert.equal(dayPath(new Date(2027, 2, 14)), '/2027-03-14');
+  assert.equal(dayKey(parseDayPath('/2027-03-14')!), '2027-03-14');
+  assert.equal(dayKey(parseDayPath('/2027-03-14/')!), '2027-03-14');
+  for (const path of ['/', '/feeds', '/2027-02-30', '/2027-13-01', '/2027-03-14/x']) assert.equal(parseDayPath(path), null, path);
+});
+
+test('a quieter day still gets a sentence, and the games it leaves out are counted', () => {
+  const game = (id: number, importance_base: number) => ({
+    ...events.find((e) => e.category === 'sports' && e.entities.length === 2)!,
+    id: `g${id}`,
+    subcategory: 'NFL',
+    title: `A${id} at B${id}`,
+    start_utc: new Date(at(13)).toISOString(),
+    time_precision: 'exact' as const,
+    importance_base,
+  });
+  const ranked = rankDay([76, 62, 62, 62, 62, 62, 62].map((n, i) => game(i, n)), at(0));
+  // One ordinary league gets one place, not three near-identical clauses.
+  assert.deepEqual(ranked.filter((r) => r.tier === 1).map((r) => r.event.id), ['g0']);
+  assert.equal(slateNote(ranked)?.text, 'Plus 6 more NFL games from 1:00.');
+  assert.equal(slateNote(ranked.slice(0, 4)), null);
 });

@@ -40,16 +40,42 @@
   padding-top: max(12px, env(safe-area-inset-top));
 }
 
-.settings {
+.tool {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  margin: -13px -12px -13px auto;
+  margin: -13px -12px -13px 0;
   color: var(--muted);
 }
 
-.settings-glyph {
+/* Share and settings sit together at the right. */
+.tool.share {
+  margin-left: auto;
+  margin-right: 0;
+}
+
+/* Floats above the day switcher, so nothing on the page moves. */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--switcher) + 16px + env(safe-area-inset-bottom));
+  translate: -50%;
+  z-index: 4;
+  width: max-content;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--bg);
+  font: var(--body) var(--family);
+  pointer-events: none;
+}
+
+.toast:empty {
+  opacity: 0;
+}
+
+.tool-glyph {
   width: 18px;
   height: 18px;
 }
@@ -68,6 +94,19 @@ h1 {
 /* Padding widens the tap area without moving the text. */
 .sentence a {
   padding-block: 4px;
+  text-decoration: none;
+}
+
+.slate {
+  font: var(--body) var(--family);
+  color: var(--muted);
+}
+
+/* A full-height target for one short line. */
+.slate a {
+  display: inline-block;
+  padding-block: 11px;
+  margin-block: -8px;
   text-decoration: none;
 }
 

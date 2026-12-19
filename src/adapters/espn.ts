@@ -64,7 +64,7 @@ const NETWORK = /^(ABC|ESPN|FOX|Fox|TBS|TNT)$/;
 /** Subscriptions that ESPN lists as national. Naming them tells the reader nothing. */
 const PACKAGES = new Set(['MLB.TV', 'ESPN+', 'ESPN Unlmtd']);
 
-const BIG_SIX = new Set(['Arsenal', 'Chelsea', 'Liverpool', 'Man City', 'Man United', 'Tottenham', 'Spurs']);
+const BIG_SIX = new Set(['Arsenal', 'Chelsea', 'Liverpool', 'Man City', 'Man Utd', 'Tottenham', 'Spurs']);
 const BIG_EUROPE = new Set([
   'Arsenal', 'Atlético', 'Barcelona', 'Bayern', 'Chelsea', 'Dortmund', 'Inter Milan',
   'Juventus', 'Liverpool', 'Man City', 'Man Utd', 'PSG', 'Real Madrid',

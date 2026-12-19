@@ -1,8 +1,17 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Category } from '../schema/event.ts';
-import { daySentence, freshnessNotice, quietSentence } from '../lib/copy.ts';
+import { daySentence, freshnessNotice, quietSentence, slateNote } from '../lib/copy.ts';
 import { bucketByDay, shiftToToday } from '../lib/data.ts';
-import { addDays, dayFraction, dayKey, formatLongDay, formatWeekdayLong, startOfDay } from '../lib/dates.ts';
+import {
+  addDays,
+  dayFraction,
+  dayKey,
+  daysBetween,
+  formatLongDay,
+  formatWeekdayLong,
+  startOfDay,
+} from '../lib/dates.ts';
+import { dayPath } from '../lib/day-link.ts';
 import { readParams } from '../lib/params.ts';
 import { toggled } from '../lib/prefs.ts';
 import { rankDay, topEvents, type Ranked } from '../lib/rank.ts';
@@ -20,6 +29,7 @@ import { SettingsGlyph } from './Glyph.tsx';
 import { CategoryMenu, EventMenu } from './Menus.tsx';
 import { Ruler } from './Ruler.tsx';
 import { Settings } from './Settings.tsx';
+import { ShareButton } from './ShareButton.tsx';
 import { Interests, Pulse, Sentence, UpNext } from './Summary.tsx';
 import { Timeline } from './Timeline.tsx';
 
@@ -34,13 +44,23 @@ const scrollToElement = (el: Element | null | undefined, block: ScrollLogicalPos
 const contains = (entry: Entry, id: string) =>
   entry.id === id || (entry.kind === 'cluster' && entry.items.some((r) => r.event.id === id));
 
+/** Keeps the address shareable as the day changes. The testing switches stay. */
+const showInAddressBar = (date: Date | null) => {
+  history.replaceState(null, '', (date ? dayPath(date) : '/') + location.search);
+  document.title = date ? `OneCal: ${formatLongDay(date)}` : 'OneCal';
+};
+
 type OpenSheet = { item: Ranked } | { category: Category } | 'settings' | null;
 
 export default function App() {
-  const [params] = useState(() => readParams(location.search));
+  const [params] = useState(() => readParams(location));
   const [prefs, update] = usePrefs();
   const [sheet, setSheet] = useState<OpenSheet>(null);
-  const [offset, setOffset] = useState(0);
+  const [offset, setOffset] = useState(() =>
+    params.day ? daysBetween(new Date(Date.now() + params.clockOffset), params.day) : 0,
+  );
+  /** The linked day that the data doesn't cover. */
+  const [missing, setMissing] = useState<string | null>(null);
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const [active, setActive] = useState<string | null>(null);
   const [flash, setFlash] = useState<Category | null>(null);
@@ -51,7 +71,7 @@ export default function App() {
 
   const todayKey = dayKey(new Date(now));
   const today = useMemo(() => startOfDay(new Date(now)), [todayKey]);
-  const { file, failed } = useEvents(params.fixture, todayKey);
+  const { file, failed, offline } = useEvents(params.fixture, todayKey);
   const days = useMemo(
     () => file && bucketByDay('anchor' in file ? shiftToToday(file.events, file.anchor, today) : file.events),
     [file, today],
@@ -60,6 +80,13 @@ export default function App() {
   const offsets = days ? [-1, 0, 1, 2, 3, 4, 5, 6].filter((n) => days.has(dayKey(addDays(today, n)))) : [0];
   const min = Math.min(0, ...offsets);
   const max = Math.max(0, ...offsets);
+
+  useLayoutEffect(() => {
+    if (!days || (offset >= min && offset <= max)) return;
+    setMissing(formatLongDay(addDays(today, offset)));
+    setOffset(0);
+    showInAddressBar(null);
+  }, [days]);
 
   const date = addDays(today, offset);
   const isToday = offset === 0;
@@ -81,6 +108,8 @@ export default function App() {
     (to: number) => {
       if (to < min || to > max || to === offset) return;
       setOffset(to);
+      setMissing(null);
+      showInAddressBar(to === 0 ? null : addDays(today, to));
       setOpen(new Set());
       // Narrow screens scroll the page; wide ones scroll the timeline.
       scrollTo({ top: 0 });
@@ -90,7 +119,7 @@ export default function App() {
         main.current?.animate([{ translate: from }, { translate: '0' }], { duration: 220, easing: 'ease-out' });
       }
     },
-    [offset, min, max],
+    [offset, min, max, today],
   );
 
   const toggle = useCallback((id: string) => {
@@ -176,7 +205,7 @@ export default function App() {
 
   const dayName = isToday ? 'today' : `on ${formatWeekdayLong(date)}`;
   const clauses = daySentence(heroes.sort((a, b) => a.start - b.start), now, dayName);
-  const notice = 'sources' in file ? freshnessNotice(file.sources, file.generated_at, now) : null;
+  const notice = 'sources' in file ? freshnessNotice(file.sources, file.generated_at, now, offline) : null;
   const present = [...new Set(events.map((e) => e.category))];
   const headline = topEvents(following.items, 1)[0];
   const quiet = events.length
@@ -190,12 +219,14 @@ export default function App() {
         <div class="summary">
           <header>
             <h1>{formatLongDay(date)}</h1>
-            <button type="button" class="settings" aria-label="Settings" onClick={() => setSheet('settings')}>
+            <ShareButton date={date} />
+            <button type="button" class="tool" aria-label="Settings" onClick={() => setSheet('settings')}>
               <SettingsGlyph />
             </button>
             <DaySwitcher today={today} offset={offset} min={min} max={max} onChange={changeDay} />
           </header>
-          <Sentence clauses={clauses} quiet={quiet} onJump={reveal} />
+          <Sentence clauses={clauses} quiet={quiet} slate={slateNote(ranked)} onJump={reveal} />
+          {missing && <p class="notice">{missing} isn't available. Showing today.</p>}
           {notice && <p class="notice">{notice}</p>}
           <Pulse events={events} muted={prefs.muted} onPick={pickCategory} onMenu={(category) => setSheet({ category })} />
           {!prefs.asked && (

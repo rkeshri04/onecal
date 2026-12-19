@@ -1,0 +1,37 @@
+/* Plain reading pages: feeds and source health. */
+.doc {
+  max-width: calc(600px + 2 * var(--margin));
+  padding: var(--margin);
+  overflow-wrap: anywhere;
+}
+
+.doc h1 {
+  font: 600 var(--heading) var(--family);
+  color: var(--ink);
+}
+
+.doc h2 {
+  font: 600 var(--title) var(--family);
+}
+
+.doc ul,
+.doc > p {
+  margin-top: 20px;
+}
+
+.doc li {
+  margin-top: 20px;
+}
+
+.doc .muted {
+  color: var(--muted);
+  font: var(--meta) var(--family);
+}
+
+/* A full-height tap target for a link on its own line. */
+.doc .tap {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}

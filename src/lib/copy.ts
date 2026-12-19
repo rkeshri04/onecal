@@ -54,9 +54,11 @@ const NOUNS: Record<Category, string> = {
 /** Leagues whose events aren't games. */
 const LEAGUE_NOUNS: Record<string, string> = { Cycling: 'stages' };
 
+const nounFor = (items: Ranked[], subcategory: string, category: Category): string =>
+  LEAGUE_NOUNS[subcategory] ?? (items.every((r) => r.event.title.includes(' v ')) ? 'matches' : NOUNS[category]);
+
 export function clusterTitle(c: Cluster): string {
-  const soccer = c.items.every((r) => r.event.title.includes(' v '));
-  const noun = LEAGUE_NOUNS[c.subcategory] ?? (soccer ? 'matches' : NOUNS[c.category]);
+  const noun = nounFor(c.items, c.subcategory, c.category);
   const count = `${c.items.length}${c.more ? ' more' : ''} ${noun}`;
   return c.subcategory ? `${c.subcategory}, ${count}` : count;
 }
@@ -151,6 +153,29 @@ export function daySentence(heroes: Ranked[], now: number, day = 'today'): Claus
   });
 }
 
+/** Fewer games than this are not worth a line of their own. */
+const SLATE = 4;
+
+/**
+ * The line under the sentence: the biggest set of games it leaves out, e.g.
+ * "Plus 12 more NFL games from 1:00." `id` is the first of them.
+ */
+export function slateNote(ranked: Ranked[]): { id: string; text: string } | null {
+  const leagues = new Map<string, Ranked[]>();
+  for (const r of ranked) {
+    if (r.tier === 1 || r.event.category !== 'sports' || isUntimed(r.event)) continue;
+    const games = leagues.get(r.event.subcategory);
+    if (games) games.push(r);
+    else leagues.set(r.event.subcategory, [r]);
+  }
+  const [league, games] = [...leagues].sort((a, b) => b[1].length - a[1].length)[0] ?? [];
+  if (!league || !games || games.length < SLATE) return null;
+  const first = games.reduce((a, b) => (b.start < a.start ? b : a));
+  const more = ranked.some((r) => r.tier === 1 && r.event.subcategory === league);
+  const lead = more ? `Plus ${games.length} more` : `Also ${games.length}`;
+  return { id: first.event.id, text: `${lead} ${league} ${nounFor(games, league, 'sports')} from ${formatTime(first.start)}.` };
+}
+
 /** What "more like this" refers to, e.g. "NBA games". */
 export function likeName(key: string): string {
   const [category, name = ''] = key.split(/:(.*)/);
@@ -219,8 +244,9 @@ function age(ms: number): string {
 
 const list = new Intl.ListFormat('en-US');
 
-/** Null when everything is fresh. */
-export function freshnessNotice(sources: SourceStatus[], generatedAt: string, now: number): string | null {
+/** Null when everything is fresh. `offline` means this is the copy kept on the device. */
+export function freshnessNotice(sources: SourceStatus[], generatedAt: string, now: number, offline = false): string | null {
+  if (offline) return `You're offline. Updated ${age(now - Date.parse(generatedAt))}.`;
   const stale = sources.filter((s) => s.stale);
   if (!stale.length) {
     const old = now - Date.parse(generatedAt);

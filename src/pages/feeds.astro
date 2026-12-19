@@ -1,0 +1,35 @@
+---
+/** Every calendar feed and its address. */
+import '../styles/doc.css';
+import Base from '../layouts/Base.astro';
+import { FEED_LIST } from '../lib/feed-list.ts';
+---
+
+<Base title="Add OneCal to your calendar" description="See OneCal's schedules in your own calendar app.">
+  <main class="doc">
+    <a class="tap" href="/">Back to today</a>
+    <h1>Add to your calendar</h1>
+    <p>Pick what you care about. It shows up in your calendar and stays up to date. For Google Calendar, copy the address and add it under "From URL".</p>
+    <ul>
+      {
+        FEED_LIST.map(({ slug, name }) => (
+          <li>
+            <h2>{name}</h2>
+            <p class="muted address">{`/feeds/${slug}.ics`}</p>
+            <a class="tap add" href={`/feeds/${slug}.ics`} aria-label={`Add to my calendar: ${name}`}>
+              Add to my calendar
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </main>
+  <script is:inline>
+    // The full address depends on where the site is served from.
+    for (const item of document.querySelectorAll('.doc li')) {
+      const link = item.querySelector('.add');
+      item.querySelector('.address').textContent = location.origin + link.getAttribute('href');
+      link.href = `webcal://${location.host}${link.getAttribute('href')}`;
+    }
+  </script>
+</Base>

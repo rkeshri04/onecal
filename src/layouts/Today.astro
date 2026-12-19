@@ -1,0 +1,21 @@
+---
+/** The app, at / and at every day link. */
+import '../styles/timeline.css';
+import '../styles/layout.css';
+import '../styles/sheet.css';
+import App from '../components/App.tsx';
+import Base from './Base.astro';
+
+interface Props {
+  title?: string;
+  hidden?: boolean;
+}
+
+const { title = 'OneCal', hidden = false } = Astro.props;
+---
+
+<Base title={title} hidden={hidden}>
+  <link slot="head" rel="preload" href="/data/events.json" as="fetch" crossorigin="anonymous" />
+  <App client:only="preact" />
+  <noscript><p class="status">OneCal needs JavaScript to show times in your time zone.</p></noscript>
+</Base>

@@ -39,6 +39,9 @@ jobs:
           ONECAL_CONTACT: ${{ secrets.ONECAL_CONTACT }}
 
       - run: pnpm build
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          PUBLIC_CF_BEACON_TOKEN: ${{ vars.CF_BEACON_TOKEN }}
 
       - name: Save the data
         working-directory: data

@@ -114,9 +114,15 @@ export const Chevron = () => (
 );
 
 export const SettingsGlyph = () => (
-  <Svg class="settings-glyph">
+  <Svg class="tool-glyph">
     <path d="M1.5 4.5h7M12.5 4.5h2M1.5 11.5h2M7.5 11.5h7" />
     <circle cx="10.5" cy="4.5" r="2" />
     <circle cx="5.5" cy="11.5" r="2" />
+  </Svg>
+);
+
+export const ShareGlyph = () => (
+  <Svg class="tool-glyph">
+    <path d="M8 10V1.75M5 4.5l3-3 3 3M5 7H3.5v7.25h9V7H11" />
   </Svg>
 );

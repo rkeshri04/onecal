@@ -1,7 +1,6 @@
 import type { Category } from '../schema/event.ts';
 import type { UpdatePrefs } from '../hooks/usePrefs.ts';
 import { CATEGORY_NAMES, followName, likeName } from '../lib/copy.ts';
-import { FEED_LIST } from '../lib/feed-list.ts';
 import { INTERESTS, MORE_INTERESTS, toggled, type Prefs } from '../lib/prefs.ts';
 import { Sheet } from './Sheet.tsx';
 
@@ -67,16 +66,9 @@ export function Settings({ prefs, update, onClose }: { prefs: Prefs; update: Upd
       <h3>Time zone</h3>
       <p class="note">{Intl.DateTimeFormat().resolvedOptions().timeZone.replaceAll('_', ' ')}, from your device.</p>
 
-      <h3>Add to your calendar</h3>
-      <ul class="feeds">
-        {FEED_LIST.map(({ slug, name }) => (
-          <li key={slug}>
-            <a class="action" href={`webcal://${location.host}/feeds/${slug}.ics`}>
-              {name}
-            </a>
-          </li>
-        ))}
-      </ul>
+      <a class="action" href="/feeds">
+        Add to my calendar
+      </a>
 
       <p class="note">Your choices stay on this device.</p>
     </Sheet>
