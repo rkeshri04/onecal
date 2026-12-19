@@ -225,6 +225,11 @@ main {
     pointer-events: none;
   }
 
+  /* The narrow ruler has room for one lane. */
+  .mark.extra {
+    display: none;
+  }
+
   .mark .glyph {
     display: block;
     width: 100%;
@@ -407,6 +412,10 @@ main {
     color: var(--muted);
     text-align: right;
     font: var(--meta) var(--family);
+  }
+
+  .mark.extra {
+    display: block;
   }
 
   .mark {

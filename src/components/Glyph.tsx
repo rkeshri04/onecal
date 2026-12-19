@@ -120,9 +120,3 @@ export const SettingsGlyph = () => (
     <circle cx="5.5" cy="11.5" r="2" />
   </Svg>
 );
-
-export const MoreGlyph = () => (
-  <Svg class="more-glyph">
-    <path d="M3 8h.01M8 8h.01M13 8h.01" stroke-width="2.5" />
-  </Svg>
-);

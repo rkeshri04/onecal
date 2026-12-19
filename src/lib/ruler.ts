@@ -1,10 +1,14 @@
 import type { Category } from '../schema/event.ts';
 import { dayFraction } from './dates.ts';
+import { sportOf } from './sport.ts';
 import type { Entry } from './timeline.ts';
 import { isUntimed } from './timing.ts';
 
 export interface Mark {
+  /** The first entry at this spot, which a click jumps to. */
   id: string;
+  /** Every entry the mark stands for. */
+  ids: string[];
   category: Category;
   /** Picks the glyph. Unused for clusters. */
   league: string;
@@ -15,26 +19,30 @@ export interface Mark {
   lane: number;
 }
 
-const LANES = 3;
-/** Marks closer than this (25 minutes) would overlap, so they move to another lane. */
-const GAP = 25 / 1440;
+const LANES = [0, 1, 2];
+/** Marks closer than this would touch, even on a short window. */
+export const MARK_GAP = 35 / 1440;
 
+/**
+ * Places marks so that none overlap. Nearby entries with the same glyph share one mark,
+ * and so does anything that arrives when every lane is taken.
+ */
 export function rulerMarks(entries: Entry[]): Mark[] {
-  const free = new Array<number>(LANES).fill(0);
-  return entries
-    .filter((e) => !isUntimed(e.kind === 'event' ? e.event : e.items[0]!.event))
-    .sort((a, b) => a.start - b.start)
-    .map((e) => {
-      const at = dayFraction(e.start);
-      const lane = Math.max(0, free.findIndex((until) => until <= at));
-      free[lane] = at + GAP;
-      return {
-        id: e.id,
-        category: e.kind === 'cluster' ? e.category : e.event.category,
-        league: e.kind === 'cluster' ? e.subcategory : e.event.subcategory,
-        at,
-        lane,
-        cluster: e.kind === 'cluster',
-      };
-    });
+  const marks: (Mark & { glyph: string })[] = [];
+  const timed = entries.filter((e) => !isUntimed(e.kind === 'event' ? e.event : e.items[0]!.event));
+
+  for (const e of timed.sort((a, b) => a.start - b.start)) {
+    const at = dayFraction(e.start);
+    const cluster = e.kind === 'cluster';
+    const category = e.kind === 'cluster' ? e.category : e.event.category;
+    const league = e.kind === 'cluster' ? e.subcategory : e.event.subcategory;
+    const glyph = cluster ? `bar:${category}` : (sportOf(league) ?? category);
+
+    const near = marks.filter((m) => at - m.at < MARK_GAP);
+    const lane = LANES.find((l) => !near.some((m) => m.lane === l));
+    const host = near.find((m) => m.glyph === glyph) ?? (lane === undefined ? near.at(-1) : undefined);
+    if (host) host.ids.push(e.id);
+    else marks.push({ id: e.id, ids: [e.id], category, league, glyph, at, lane: lane!, cluster });
+  }
+  return marks;
 }

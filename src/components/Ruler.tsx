@@ -28,7 +28,7 @@ export function Ruler({ marks, now, active, onPick }: Props) {
             key={m.id}
             type="button"
             tabIndex={-1}
-            class={`mark ${m.cluster ? `bar ${m.category}` : ''} ${active === m.id ? 'active' : ''}`}
+            class={`mark ${m.cluster ? `bar ${m.category}` : ''} ${active && m.ids.includes(active) ? 'active' : ''} ${m.lane ? 'extra' : ''}`}
             style={{ '--at': m.at, '--lane': m.lane }}
             onClick={() => onPick(m.id)}
           >

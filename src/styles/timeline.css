@@ -21,48 +21,8 @@
   }
 }
 
-/* Out of sight on touch, but still there for screen readers. */
-.more {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
 li.row {
-  position: relative;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  li.row {
-    grid-template-columns: var(--gutter) 16px minmax(0, 1fr) auto 28px;
-  }
-
-  /* Keeps a fold's chevron in line with the tags of the rows around it. */
-  button.row {
-    padding-right: 36px;
-  }
-
-  .more {
-    position: static;
-    grid-column: 5;
-    grid-row: 1;
-    width: 44px;
-    height: 44px;
-    margin: -10px -8px;
-    clip-path: none;
-    display: grid;
-    place-items: center;
-    color: var(--muted);
-    opacity: 0;
-  }
-
-  li.row:hover .more,
-  li.row:focus-visible .more,
-  .more:focus-visible {
-    opacity: 1;
-  }
+  cursor: pointer;
 }
 
 .row.compact {
@@ -87,6 +47,7 @@ button.row {
 
 .title {
   display: block;
+  text-align: left;
 }
 
 .tier-1 .title,
@@ -128,16 +89,10 @@ button.row {
 }
 
 .glyph,
-.chevron,
-.more-glyph {
+.chevron {
   width: 14px;
   height: 14px;
   flex: none;
-}
-
-.more-glyph {
-  width: 18px;
-  height: 18px;
 }
 
 .row > .glyph {

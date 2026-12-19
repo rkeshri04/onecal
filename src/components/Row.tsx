@@ -5,7 +5,7 @@ import { formatFullTime, formatTime } from '../lib/dates.ts';
 import type { Ranked } from '../lib/rank.ts';
 import { isUntimed } from '../lib/timing.ts';
 import { Countdown, WatchLink } from './Countdown.tsx';
-import { Glyph, MoreGlyph } from './Glyph.tsx';
+import { Glyph } from './Glyph.tsx';
 
 export interface RowContext {
   clockOffset: number;
@@ -51,6 +51,10 @@ export function Row({ item, state, clockOffset, nextId, flash, onMenu }: Props) 
       data-row
       data-id={event.id}
       tabIndex={-1}
+      onClick={(e) => {
+        // The webcast link keeps its job.
+        if (!(e.target as Element).closest('a')) menu();
+      }}
       onKeyDown={(e) => {
         if (e.key !== 'Enter' || e.target !== e.currentTarget) return;
         e.preventDefault();
@@ -63,10 +67,11 @@ export function Row({ item, state, clockOffset, nextId, flash, onMenu }: Props) 
       </time>
       <Glyph category={event.category} league={event.subcategory} />
       <div class="body">
-        <span class="title">
+        {/* A button so screen readers announce the menu; its click is the row's. */}
+        <button type="button" class="title" aria-haspopup="dialog">
           {event.title}
           {event.category === 'earnings' && <span class="ticker"> {event.meta.ticker}</span>}
-        </span>
+        </button>
         {detail && <span class="detail">{detail}</span>}
         {(next || launch) && (
           <span class="live">
@@ -76,9 +81,6 @@ export function Row({ item, state, clockOffset, nextId, flash, onMenu }: Props) 
         )}
       </div>
       <Tag event={event} />
-      <button type="button" class="more" aria-label={`Options for ${event.title}`} onClick={menu}>
-        <MoreGlyph />
-      </button>
     </li>
   );
 }

@@ -8,6 +8,7 @@ import { bucketByDay, shiftToToday } from '../src/lib/data.ts';
 import { dayKey, formatDuration } from '../src/lib/dates.ts';
 import { buildEventFile, type FixtureDay } from '../src/lib/fixtures.ts';
 import { rankDay } from '../src/lib/rank.ts';
+import { MARK_GAP, rulerMarks } from '../src/lib/ruler.ts';
 import { skyColor, skyStops } from '../src/lib/sky.ts';
 import { sunTimes } from '../src/lib/sun.ts';
 import { buildTimeline, toEntries } from '../src/lib/timeline.ts';
@@ -100,4 +101,15 @@ test('events without two teams still read as sentences', () => {
   assert.equal(daySentence(ranked, 0).map((c) => c.text + c.tail).join(''), 'The Tour de France stage 3 is today and Microsoft reports today.');
   assert.equal(clusterTitle({ kind: 'cluster', id: 'c', category: 'sports', subcategory: 'Cycling', start: 0, items: ranked.slice(0, 1), more: false }), 'Cycling, 1 stages');
   assert.equal(likeName('sports:Cycling'), 'Cycling stages');
+});
+
+test('ruler marks never overlap, and every timed row is on one', () => {
+  const entries = buildTimeline(rankDay(events, at(0)), at(0)).upcoming.flatMap((s) => s.entries);
+  const marks = rulerMarks(entries);
+  for (const a of marks) {
+    assert.ok(marks.every((b) => a === b || a.lane !== b.lane || Math.abs(a.at - b.at) >= MARK_GAP), a.id);
+  }
+  const timed = entries.filter((e) => (e.kind === 'event' ? e.event : e.items[0]!.event).time_precision === 'exact');
+  const covered = new Set(marks.flatMap((m) => m.ids));
+  assert.ok(timed.every((e) => covered.has(e.id)));
 });
