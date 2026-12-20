@@ -29,6 +29,69 @@ test('scores follow the title order and skip games not played', () => {
   assert.deepEqual(parseScores(league('Premier League'), body)[0]!.scores, ['24', '17']);
 });
 
+test('football live scores include possession, down and distance, and red zone', () => {
+  const nflGame = (id: string, state: string, shortDetail: string, situation: unknown) => ({
+    id,
+    status: { type: { state, completed: state === 'post', shortDetail } },
+    competitions: [
+      {
+        competitors: [
+          { id: '1', homeAway: 'away', score: '7', team: { id: '1', shortDisplayName: 'Falcons' } },
+          { id: '28', homeAway: 'home', score: '3', team: { id: '28', shortDisplayName: 'Commanders' } },
+        ],
+        situation,
+      },
+    ],
+  });
+  const body = board(
+    nflGame('1', 'in', '3:15 - 1st', {
+      possession: '1',
+      downDistanceText: '2nd & 6 at WSH 42',
+      isRedZone: false,
+    }),
+    nflGame('2', 'in', '0:42 - 2nd', {
+      possession: '28',
+      shortDownDistanceText: '1st & Goal',
+      possessionText: 'ATL 8',
+      isRedZone: true,
+    }),
+    nflGame('3', 'in', 'Halftime', { possession: '1', downDistanceText: '1st & 10 at ATL 25' }),
+    nflGame('4', 'post', 'Final', { possession: '1', downDistanceText: '1st & 10 at ATL 25' }),
+    nflGame('5', 'in', '9:00 - 3rd', { possession: 99, isRedZone: 'nope' }),
+  );
+  const parsed = parseScores(league('NFL'), body);
+  assert.equal(parsed[0]!.situation, 'Falcons, 2nd & 6 at WSH 42');
+  assert.equal(parsed[1]!.situation, 'Commanders, 1st & Goal at ATL 8, red zone');
+  assert.equal(parsed[2]!.situation, undefined);
+  assert.equal(parsed[3]!.situation, undefined);
+  assert.equal(parsed[4]!.situation, undefined);
+  assert.equal(parseScores(league('NHL'), body)[0]!.situation, undefined);
+});
+
+test('baseball live scores include count, outs, and runners', () => {
+  const mlbGame = (id: string, situation: unknown) => ({
+    id,
+    status: { type: { state: 'in', completed: false, shortDetail: 'Bot 4th' } },
+    competitions: [
+      {
+        competitors: [{ homeAway: 'home', score: '2' }, { homeAway: 'away', score: '1' }],
+        situation,
+      },
+    ],
+  });
+  const body = board(
+    mlbGame('1', { balls: 2, strikes: 1, outs: 1, onFirst: true, onSecond: false, onThird: true }),
+    mlbGame('2', { balls: 0, strikes: 2, outs: 2, onFirst: {}, onSecond: {}, onThird: {} }),
+    mlbGame('3', { balls: 1, strikes: 0, outs: 0, onSecond: true }),
+    mlbGame('4', { balls: 0, strikes: 0, outs: 3, onFirst: true }),
+  );
+  const parsed = parseScores(league('MLB'), body);
+  assert.equal(parsed[0]!.situation, '2-1, 1 out, 1st & 3rd');
+  assert.equal(parsed[1]!.situation, '0-2, 2 outs, bases loaded');
+  assert.equal(parsed[2]!.situation, '1-0, 0 outs, on 2nd');
+  assert.equal(parsed[3]!.situation, undefined);
+});
+
 test('the endpoint asks ESPN once within its cache time and rejects unknown leagues', async () => {
   const urls: string[] = [];
   const getText = async (url: string) => {

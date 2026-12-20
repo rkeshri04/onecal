@@ -84,7 +84,14 @@ export function Row({ item, state, clockOffset, nextId, flash, onMenu }: Props) 
           {event.category === 'earnings' && <span class="ticker"> {event.meta.ticker}</span>}
         </button>
         {detail && <span class="detail">{detail}</span>}
-        {live && <span class={`detail status-${live.state}`}>{live.status}</span>}
+        {live && (
+          <span class={`detail status-${live.state}`}>
+            <span>
+              {live.status}
+              {live.state === 'live' && live.situation && <span class="situation">{live.situation}</span>}
+            </span>
+          </span>
+        )}
         {(next || launch) && (
           <span class="live">
             <Countdown event={event} clockOffset={clockOffset} />

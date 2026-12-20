@@ -51,6 +51,8 @@ export interface LiveScore {
   scores: [string, string];
   /** The clock or period, e.g. "4:12 in the 3rd", or "Final". */
   status: string;
+  /** In-game context when the scoreboard provides it, e.g. possession and down/distance. */
+  situation?: string;
 }
 
 export interface EventFile {

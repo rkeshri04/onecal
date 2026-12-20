@@ -135,6 +135,33 @@ export const LEAGUES: League[] = [
 export const scoreboardUrl = (league: League, date: string): string =>
   `${API}/${league.path}/scoreboard?dates=${date}${league.query ?? ''}`;
 
+/** Optional per-field parsing so a changed or null situation never drops the score. */
+const optionalString = z.string().nullish().catch(undefined);
+const optionalNumber = z.number().nullish().catch(undefined);
+const situationSchema = z
+  .object({
+    possession: optionalString,
+    downDistanceText: optionalString,
+    shortDownDistanceText: optionalString,
+    possessionText: optionalString,
+    isRedZone: z.boolean().nullish().catch(undefined),
+    balls: optionalNumber,
+    strikes: optionalNumber,
+    outs: optionalNumber,
+    onFirst: z.unknown().optional(),
+    onSecond: z.unknown().optional(),
+    onThird: z.unknown().optional(),
+  })
+  .nullish()
+  .catch(undefined);
+
+const competitorScore = z.object({
+  id: optionalString,
+  homeAway: z.enum(['home', 'away']),
+  score: z.string().optional(),
+  team: z.object({ id: optionalString, shortDisplayName: optionalString }).nullish().catch(undefined),
+});
+
 /** Only what a score needs, so a change elsewhere in the response can't break it. */
 const scoreboard = z.object({
   events: z.array(
@@ -144,15 +171,62 @@ const scoreboard = z.object({
         type: z.object({ state: z.enum(['pre', 'in', 'post']), completed: z.boolean(), shortDetail: z.string() }),
       }),
       competitions: z
-        .array(
-          z.object({
-            competitors: z.array(z.object({ homeAway: z.enum(['home', 'away']), score: z.string().optional() })),
-          }),
-        )
+        .array(z.object({ competitors: z.array(competitorScore), situation: situationSchema }))
         .min(1),
     }),
   ),
 });
+
+type ScoreCompetition = z.infer<typeof scoreboard>['events'][number]['competitions'][number];
+
+const clean = (value: string | null | undefined): string | undefined => {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : undefined;
+};
+
+const isOccupied = (runner: unknown): boolean =>
+  typeof runner === 'boolean' ? runner : typeof runner === 'object' && runner !== null;
+
+function formatFootballSituation(competition: ScoreCompetition): string | undefined {
+  const sit = competition.situation;
+  if (!sit) return undefined;
+  const possessionId = clean(sit.possession);
+  const team = possessionId
+    ? clean(
+        competition.competitors.find((c) => c.id === possessionId || c.team?.id === possessionId)?.team
+          ?.shortDisplayName,
+      )
+    : undefined;
+  const full = clean(sit.downDistanceText);
+  const short = clean(sit.shortDownDistanceText);
+  const spot = clean(sit.possessionText);
+  const down = full ?? (short && spot ? `${short} at ${spot}` : (short ?? spot));
+  const parts = [team, down, sit.isRedZone ? 'red zone' : undefined].filter((p): p is string => Boolean(p));
+  return parts.length ? parts.join(', ') : undefined;
+}
+
+function formatBaseballSituation(competition: ScoreCompetition): string | undefined {
+  const sit = competition.situation;
+  if (!sit || (sit.outs != null && sit.outs >= 3)) return undefined;
+  const parts: string[] = [];
+  if (sit.balls != null && sit.strikes != null) parts.push(`${sit.balls}-${sit.strikes}`);
+  if (sit.outs != null && sit.outs >= 0) parts.push(`${sit.outs} ${sit.outs === 1 ? 'out' : 'outs'}`);
+  const bases = [
+    isOccupied(sit.onFirst) ? '1st' : undefined,
+    isOccupied(sit.onSecond) ? '2nd' : undefined,
+    isOccupied(sit.onThird) ? '3rd' : undefined,
+  ].filter((b): b is string => Boolean(b));
+  if (bases.length === 3) parts.push('bases loaded');
+  else if (bases.length === 2) parts.push(bases.join(' & '));
+  else if (bases.length === 1) parts.push(`on ${bases[0]}`);
+  return parts.length ? parts.join(', ') : undefined;
+}
+
+function formatSituation(league: League, competition: ScoreCompetition): string | undefined {
+  if (league.id === 'espn-nfl' || league.id === 'espn-ncaaf') return formatFootballSituation(competition);
+  if (league.id === 'espn-mlb') return formatBaseballSituation(competition);
+  return undefined;
+}
 
 const STATUS_WORDS: Record<string, string> = {
   HT: 'Half time',
@@ -166,16 +240,20 @@ export function parseScores(league: League, body: string): LiveScore[] {
   return scoreboard.parse(JSON.parse(body)).events.flatMap((event): LiveScore[] => {
     const { state, completed, shortDetail } = event.status.type;
     if (state === 'pre' || (state === 'post' && !completed)) return [];
-    const side = (at: 'home' | 'away') => event.competitions[0]!.competitors.find((c) => c.homeAway === at)?.score;
+    const competition = event.competitions[0]!;
+    const side = (at: 'home' | 'away') => competition.competitors.find((c) => c.homeAway === at)?.score;
     const home = side('home');
     const away = side('away');
     if (home === undefined || away === undefined) return [];
+    const status = STATUS_WORDS[shortDetail] ?? shortDetail.replace(' - ', ' in the ');
+    const situation = state === 'in' && !/^Half/i.test(status) ? formatSituation(league, competition) : undefined;
     return [
       {
         id: `espn-${event.id}`,
         state: state === 'in' ? 'live' : 'final',
         scores: league.homeFirst ? [home, away] : [away, home],
-        status: STATUS_WORDS[shortDetail] ?? shortDetail.replace(' - ', ' in the '),
+        status,
+        ...(situation ? { situation } : {}),
       },
     ];
   });

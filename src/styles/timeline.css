@@ -74,7 +74,7 @@ button.row {
 
 .status-live {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
   color: var(--ink);
 }
@@ -84,8 +84,25 @@ button.row {
   width: 6px;
   height: 6px;
   flex: none;
+  margin-top: 6px;
   border-radius: 50%;
   background: var(--now);
+}
+
+/* Phone: give the situation its own line so phrases like "2nd & 10 at WSH 42" stay whole. */
+.situation {
+  display: block;
+  color: var(--muted);
+}
+
+@media (min-width: 600px) {
+  .situation {
+    display: inline;
+  }
+
+  .situation::before {
+    content: ' · ';
+  }
 }
 
 .past .status-live {
