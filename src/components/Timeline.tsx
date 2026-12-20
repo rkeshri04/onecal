@@ -23,10 +23,11 @@ export function Timeline({ timeline, now, over, open, onToggle, preview, ...cont
   const { earlier, upcoming } = timeline;
   const names = now === null ? OTHER_DAY_PART_NAMES : PART_NAMES;
 
+  const isOver = (item: Ranked) => over || (now !== null && isPast(item, now));
+
   const renderEntry = (entry: Entry) => {
     if (entry.kind === 'event') {
-      const past = over || (now !== null && isPast(entry, now));
-      return <Row key={entry.id} item={entry} {...(past ? { state: 'past' as const } : {})} {...context} />;
+      return <Row key={entry.id} item={entry} {...(isOver(entry) ? { state: 'past' as const } : {})} {...context} />;
     }
     return (
       <Fold
@@ -37,10 +38,10 @@ export function Timeline({ timeline, now, over, open, onToggle, preview, ...cont
         time={isUntimed(entry.items[0]!.event) ? 'TBD' : formatTime(entry.start)}
         glyph={<Glyph category={entry.category} league={sharedLeague(entry.items.map((r) => r.event.subcategory))} />}
         label={clusterTitle(entry)}
-        class={`cluster ${context.flash === entry.category ? 'flash' : ''}`}
+        class={`cluster ${entry.items.every(isOver) ? 'past' : ''} ${context.flash === entry.category ? 'flash' : ''}`}
       >
         {entry.items.map((item) => (
-          <Row key={item.event.id} item={item} {...(over || (now !== null && isPast(item, now)) ? { state: 'past' as const } : {})} {...context} />
+          <Row key={item.event.id} item={item} {...(isOver(item) ? { state: 'past' as const } : {})} {...context} />
         ))}
       </Fold>
     );

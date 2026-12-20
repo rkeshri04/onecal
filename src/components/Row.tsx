@@ -1,4 +1,4 @@
-import type { Category, OneCalEvent } from '../schema/event.ts';
+import type { Category, LiveScore, OneCalEvent } from '../schema/event.ts';
 import { longPress } from '../hooks/longPress.ts';
 import { eventDetail } from '../lib/copy.ts';
 import { formatFullTime, formatTime } from '../lib/dates.ts';
@@ -29,13 +29,24 @@ function Tag({ event: e }: { event: OneCalEvent }) {
   return null;
 }
 
+/** The title with each side's score beside its name. */
+function Matchup({ event: e, live }: { event: OneCalEvent; live: LiveScore }) {
+  const [first, second] = e.entities;
+  return (
+    <>
+      {first} <b class="score">{live.scores[0]}</b> {e.title.includes(' v ') ? 'v' : 'at'} {second}{' '}
+      <b class="score">{live.scores[1]}</b>
+    </>
+  );
+}
+
 interface Props extends RowContext {
   item: Ranked;
   state?: 'past' | 'preview';
 }
 
 export function Row({ item, state, clockOffset, nextId, flash, onMenu }: Props) {
-  const { event, start, tier } = item;
+  const { event, start, tier, live } = item;
   const next = !state && event.id === nextId;
   const compact = !next && (tier > 2 || state === 'preview');
   const detail = compact ? undefined : eventDetail(event);
@@ -69,10 +80,11 @@ export function Row({ item, state, clockOffset, nextId, flash, onMenu }: Props) 
       <div class="body">
         {/* A button so screen readers announce the menu; its click is the row's. */}
         <button type="button" class="title" aria-haspopup="dialog">
-          {event.title}
+          {live ? <Matchup event={event} live={live} /> : event.title}
           {event.category === 'earnings' && <span class="ticker"> {event.meta.ticker}</span>}
         </button>
         {detail && <span class="detail">{detail}</span>}
+        {live && <span class={`detail status-${live.state}`}>{live.status}</span>}
         {(next || launch) && (
           <span class="live">
             <Countdown event={event} clockOffset={clockOffset} />

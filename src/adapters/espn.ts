@@ -1,5 +1,6 @@
 /** ESPN's undocumented scoreboard API. Everything that depends on its shape stays in this file. */
 import { z } from 'zod';
+import type { LiveScore } from '../schema/event.ts';
 import type { Adapter } from './types.ts';
 
 const API = 'https://site.api.espn.com/apis/site/v2/sports';
@@ -47,7 +48,7 @@ interface Game {
   note: string | undefined;
 }
 
-interface League {
+export interface League {
   id: string;
   path: string;
   subcategory: string;
@@ -131,6 +132,55 @@ export const LEAGUES: League[] = [
   },
 ];
 
+export const scoreboardUrl = (league: League, date: string): string =>
+  `${API}/${league.path}/scoreboard?dates=${date}${league.query ?? ''}`;
+
+/** Only what a score needs, so a change elsewhere in the response can't break it. */
+const scoreboard = z.object({
+  events: z.array(
+    z.object({
+      id: z.string(),
+      status: z.object({
+        type: z.object({ state: z.enum(['pre', 'in', 'post']), completed: z.boolean(), shortDetail: z.string() }),
+      }),
+      competitions: z
+        .array(
+          z.object({
+            competitors: z.array(z.object({ homeAway: z.enum(['home', 'away']), score: z.string().optional() })),
+          }),
+        )
+        .min(1),
+    }),
+  ),
+});
+
+const STATUS_WORDS: Record<string, string> = {
+  HT: 'Half time',
+  FT: 'Final',
+  AET: 'Final, after extra time',
+  'FT-Pens': 'Final, on penalties',
+};
+
+/** Games under way or finished. Postponed ones end without being completed, so they are left out. */
+export function parseScores(league: League, body: string): LiveScore[] {
+  return scoreboard.parse(JSON.parse(body)).events.flatMap((event): LiveScore[] => {
+    const { state, completed, shortDetail } = event.status.type;
+    if (state === 'pre' || (state === 'post' && !completed)) return [];
+    const side = (at: 'home' | 'away') => event.competitions[0]!.competitors.find((c) => c.homeAway === at)?.score;
+    const home = side('home');
+    const away = side('away');
+    if (home === undefined || away === undefined) return [];
+    return [
+      {
+        id: `espn-${event.id}`,
+        state: state === 'in' ? 'live' : 'final',
+        scores: league.homeFirst ? [home, away] : [away, home],
+        status: STATUS_WORDS[shortDetail] ?? shortDetail.replace(' - ', ' in the '),
+      },
+    ];
+  });
+}
+
 /** The scoreboard takes one US date at a time; it rejects ranges. */
 function dates(from: Date, to: Date): string[] {
   const out: string[] = [];
@@ -146,8 +196,7 @@ export const espn = (league: League): Adapter => ({
     const events = [];
     // One at a time, to go easy on an endpoint nobody promised us.
     for (const date of dates(from, to)) {
-      const url = `${API}/${league.path}/scoreboard?dates=${date}${league.query ?? ''}`;
-      events.push(...response.parse(JSON.parse(await getText(url, { ttlMinutes: 60 }))).events);
+      events.push(...response.parse(JSON.parse(await getText(scoreboardUrl(league, date), { ttlMinutes: 60 }))).events);
     }
 
     return events.flatMap((event) => {

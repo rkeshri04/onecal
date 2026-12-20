@@ -13,6 +13,7 @@ import {
 } from '../lib/dates.ts';
 import { dayPath } from '../lib/day-link.ts';
 import { readParams } from '../lib/params.ts';
+import { withScores } from '../lib/live.ts';
 import { toggled } from '../lib/prefs.ts';
 import { rankDay, topEvents, type Ranked } from '../lib/rank.ts';
 import { rulerMarks } from '../lib/ruler.ts';
@@ -21,6 +22,7 @@ import { isUntimed } from '../lib/timing.ts';
 import { useClock } from '../hooks/useClock.ts';
 import { useEvents } from '../hooks/useEvents.ts';
 import { useKeyboard } from '../hooks/useKeyboard.ts';
+import { useLiveScores } from '../hooks/useLiveScores.ts';
 import { usePrefs } from '../hooks/usePrefs.ts';
 import { useSky } from '../hooks/useSky.ts';
 import { useSwipe } from '../hooks/useSwipe.ts';
@@ -77,6 +79,9 @@ export default function App() {
     [file, today],
   );
 
+  // Fixture games are made up, so there are no scores to ask for.
+  const scores = useLiveScores(params.fixture ? null : (file?.events ?? null), now);
+
   const offsets = days ? [-1, 0, 1, 2, 3, 4, 5, 6].filter((n) => days.has(dayKey(addDays(today, n)))) : [0];
   const min = Math.min(0, ...offsets);
   const max = Math.max(0, ...offsets);
@@ -91,7 +96,7 @@ export default function App() {
   const date = addDays(today, offset);
   const isToday = offset === 0;
   const events = days?.get(dayKey(date)) ?? [];
-  const ranked = useMemo(() => rankDay(events, now, prefs), [days, offset, now, prefs]);
+  const ranked = useMemo(() => withScores(rankDay(events, now, prefs), scores), [days, offset, now, prefs, scores]);
   const timeline = useMemo(() => buildTimeline(ranked, isToday ? now : null), [ranked, isToday, now]);
   const marks = useMemo(() => rulerMarks([...timeline.earlier, ...timeline.upcoming.flatMap((s) => s.entries)]), [timeline]);
 

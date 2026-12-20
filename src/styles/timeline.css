@@ -67,6 +67,19 @@ button.row {
   display: block;
 }
 
+.score {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-live {
+  color: var(--ink);
+}
+
+.past .status-live {
+  color: var(--muted);
+}
+
 .tag {
   padding-top: 3px;
   white-space: nowrap;
@@ -120,10 +133,9 @@ button.row {
 .glyph.motorsport { color: var(--motorsport); }
 .glyph.earnings { color: var(--earnings); }
 
+/* Text dims; glyphs keep their colour, as the balls can't take the text's. */
 .past,
-.past .glyph,
-.preview .row,
-.preview .glyph {
+.preview .row {
   color: var(--muted);
 }
 

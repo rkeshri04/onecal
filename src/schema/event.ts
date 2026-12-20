@@ -42,6 +42,17 @@ export type OneCalEvent = z.infer<typeof eventSchema>;
 export type Category = OneCalEvent['category'];
 export type TimePrecision = z.infer<typeof timePrecision>;
 
+/** A game in progress or just finished, served by `/api/live`. It is never stored with the events. */
+export interface LiveScore {
+  /** The event's `id`. */
+  id: string;
+  state: 'live' | 'final';
+  /** In the order of the event's `entities`. */
+  scores: [string, string];
+  /** The clock or period, e.g. "4:12 in the 3rd", or "Final". */
+  status: string;
+}
+
 export interface EventFile {
   /** Local calendar date that the fixtures treat as "today", YYYY-MM-DD. */
   anchor: string;

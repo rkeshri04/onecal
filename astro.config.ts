@@ -1,6 +1,7 @@
 import preact from '@astrojs/preact';
 import { defineConfig } from 'astro/config';
 import { modulePreload } from './src/build/modulepreload.ts';
+import { liveProxy } from './src/live/proxy.ts';
 import { serviceWorker } from './src/pwa/integration.ts';
 
 export default defineConfig({
@@ -12,4 +13,6 @@ export default defineConfig({
   trailingSlash: 'never',
   build: { format: 'file', inlineStylesheets: 'always' },
   devToolbar: { enabled: false },
+  // Serves /api/live in dev and preview; deployed, `functions/` does.
+  vite: { server: { proxy: liveProxy } },
 });

@@ -41,8 +41,11 @@ export const partOfDay = (ms: number): Part => {
 
 const partOf = (r: Ranked): Part => (isUntimed(r.event) ? 'anytime' : partOfDay(r.start));
 
-export const isPast = (r: Ranked, now: number): boolean =>
-  (r.event.end_utc ? Date.parse(r.event.end_utc) : r.start + DURATION_MINUTES[r.event.category] * 60_000) <= now;
+/** A score settles it; without one, the end time or the usual length does. */
+export const isPast = (r: Ranked, now: number): boolean => {
+  if (r.live) return r.live.state === 'final';
+  return (r.event.end_utc ? Date.parse(r.event.end_utc) : r.start + DURATION_MINUTES[r.event.category] * 60_000) <= now;
+};
 
 const single = (r: Ranked): Entry => ({ kind: 'event', id: r.event.id, ...r });
 

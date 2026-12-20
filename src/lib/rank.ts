@@ -1,4 +1,4 @@
-import type { OneCalEvent } from '../schema/event.ts';
+import type { LiveScore, OneCalEvent } from '../schema/event.ts';
 import { adjustments, NO_PREFS, type Prefs } from './prefs.ts';
 import { isUntimed, startMs } from './timing.ts';
 
@@ -13,6 +13,8 @@ export interface Ranked {
   /** Weight plus the proximity bump. */
   score: number;
   tier: Tier;
+  /** The score, once the game has started. */
+  live?: LiveScore;
 }
 
 export const SOON_POINTS = 10;
