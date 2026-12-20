@@ -5,6 +5,8 @@
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "preact",
-    "types": ["node"]
+    "types": ["node"],
+    // Vercel compiles api/ file by file, so its output must import .js files.
+    "rewriteRelativeImportExtensions": true
   }
 }
