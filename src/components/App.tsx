@@ -198,7 +198,7 @@ function Days() {
     opened.current = true;
     if (reducedMotion()) return;
     const timing = { duration: 600, easing: 'ease-out' };
-    const line = main.current?.querySelector('.now');
+    const line = main.current?.querySelector('.now:not(.live-head)');
     line?.animate([{ translate: `0 ${-line.getBoundingClientRect().top}px` }, { translate: '0 0' }], timing);
     document.querySelector('.ruler-now')?.animate([{ top: '0%' }, {}], timing);
   }, [days]);

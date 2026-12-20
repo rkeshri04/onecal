@@ -73,7 +73,19 @@ button.row {
 }
 
 .status-live {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   color: var(--ink);
+}
+
+.row:not(.past) .status-live::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--now);
 }
 
 .past .status-live {
@@ -235,9 +247,70 @@ h2 {
   font: var(--meta) var(--family);
 }
 
-.now::before,
-.ruler-now {
+.now,
+.live-section,
+.ruler-now,
+.status-live {
   --now: color-mix(in oklab, var(--sky) 70%, var(--ink));
+}
+
+/* When events are running, the now marker anchors "On now" and brackets its rows. */
+.live-section {
+  margin-bottom: 8px;
+}
+
+.now.live-head {
+  position: relative;
+  height: auto;
+  align-items: baseline;
+  gap: 10px;
+  margin-left: 0;
+  padding: 6px 0;
+}
+
+.now.live-head h2 {
+  padding: 0;
+}
+
+.now > span {
+  white-space: nowrap;
+}
+
+.now-time {
+  color: var(--muted);
+  font: 600 var(--meta) var(--family);
+}
+
+.now.live-head::before {
+  position: absolute;
+  left: -16px;
+  top: 50%;
+  translate: 0 -50%;
+  margin-left: 0;
+}
+
+.now.live-head::after,
+.live-section > ul::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  width: 2px;
+  background: var(--now);
+}
+
+.now.live-head::after {
+  top: 50%;
+  bottom: 0;
+}
+
+.live-section > ul {
+  position: relative;
+}
+
+.live-section > ul::before {
+  top: 0;
+  bottom: 8px;
+  border-radius: 0 0 1px 1px;
 }
 
 .now::before {

@@ -1,5 +1,5 @@
 import { clusterTitle, OTHER_DAY_PART_NAMES, PART_NAMES } from '../lib/copy.ts';
-import { formatTime } from '../lib/dates.ts';
+import { formatFullTime, formatTime } from '../lib/dates.ts';
 import { sharedLeague } from '../lib/sport.ts';
 import type { Ranked } from '../lib/rank.ts';
 import { isPast, type Entry, type Timeline as TimelineData } from '../lib/timeline.ts';
@@ -72,12 +72,24 @@ export function Timeline({ timeline, now, over, open, onToggle, preview, ...cont
     </div>
   );
 
-  const renderSection = (section: TimelineData['upcoming'][number]) => (
-    <section key={section.part}>
-      <h2>{names[section.part]}</h2>
-      <ul>{section.entries.map(renderEntry)}</ul>
-    </section>
-  );
+  const renderSection = (section: TimelineData['upcoming'][number]) => {
+    const isLive = section.part === 'live' && now !== null;
+    return (
+      <section key={section.part} class={isLive ? 'live-section' : undefined}>
+        {isLive ? (
+          <div class="now live-head">
+            <h2>{names.live}</h2>
+            <span class="now-time" aria-label={`Now, ${formatFullTime(now)}`}>
+              {formatFullTime(now)}
+            </span>
+          </div>
+        ) : (
+          <h2>{names[section.part]}</h2>
+        )}
+        <ul>{section.entries.map(renderEntry)}</ul>
+      </section>
+    );
+  };
 
   return (
     <>
@@ -93,13 +105,13 @@ export function Timeline({ timeline, now, over, open, onToggle, preview, ...cont
         </>
       )}
 
-      {now !== null && (
+      {now !== null && !live && (
         <>
-          {!live && earlierPanel}
+          {earlierPanel}
           <div class="now">
-            <span aria-label={`Now, ${formatTime(now)}`}>{formatTime(now)}</span>
+            <span aria-label={`Now, ${formatFullTime(now)}`}>{formatFullTime(now)}</span>
             <i aria-hidden="true" />
-            {!live && earlierButton}
+            {earlierButton}
           </div>
         </>
       )}

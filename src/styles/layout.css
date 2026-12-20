@@ -415,14 +415,14 @@ main {
 
   /*
    * The scroller reaches the window edge, so its scrollbar sits where a page's would.
-   * The left padding leaves room for open clusters and focus rings.
+   * The left padding leaves room for the live marker, open clusters and focus rings.
    */
   main {
     max-width: none;
     overflow-y: auto;
     overscroll-behavior: contain;
-    margin-left: -12px;
-    padding: 16px var(--margin) 24px 12px;
+    margin-left: -18px;
+    padding: 16px var(--margin) 24px 18px;
   }
 
   main > * {
