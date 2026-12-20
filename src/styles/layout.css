@@ -363,6 +363,7 @@ main {
   .summary {
     display: block;
     overflow-y: auto;
+    scrollbar-width: none;
     padding: 0 12px 24px;
     margin-inline: -12px;
   }

@@ -117,13 +117,15 @@ button.row {
 }
 
 .row > .chevron,
-.now .chevron {
+.now .chevron,
+.earlier-bar .chevron {
   color: var(--muted);
   transition: rotate 0.2s;
 }
 
 .open > .row > .chevron,
-.now .open .chevron {
+.now .open .chevron,
+.earlier-bar .open .chevron {
   rotate: 180deg;
 }
 
@@ -198,6 +200,17 @@ h2 {
 .empty {
   padding: 16px 0;
   color: var(--muted);
+}
+
+/* When live events sit above the now line, the finished-events fold stays above them. */
+.earlier-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--muted);
+  font: var(--meta) var(--family);
 }
 
 /* The now line, with the fold for finished events at its right end. */

@@ -47,45 +47,67 @@ export function Timeline({ timeline, now, over, open, onToggle, preview, ...cont
     );
   };
 
+  const live = now === null ? undefined : upcoming.find((s) => s.part === 'live');
+  const later = live ? upcoming.filter((s) => s !== live) : upcoming;
   const earlierCount = earlier.reduce((n, e) => n + (e.kind === 'event' ? 1 : e.items.length), 0);
+
+  const earlierButton = earlierCount > 0 && (
+    <button
+      type="button"
+      class={open.has('earlier') ? 'open' : ''}
+      data-row
+      data-id="earlier"
+      aria-expanded={open.has('earlier')}
+      aria-controls="panel-earlier"
+      onClick={() => onToggle('earlier')}
+    >
+      {earlierCount} earlier
+      <Chevron />
+    </button>
+  );
+
+  const earlierPanel = (
+    <div class={`panel earlier ${open.has('earlier') ? 'open' : ''}`} id="panel-earlier" inert={!open.has('earlier')}>
+      <ul>{earlier.map(renderEntry)}</ul>
+    </div>
+  );
+
+  const renderSection = (section: TimelineData['upcoming'][number]) => (
+    <section key={section.part}>
+      <h2>{names[section.part]}</h2>
+      <ul>{section.entries.map(renderEntry)}</ul>
+    </section>
+  );
 
   return (
     <>
+      {now !== null && live && (
+        <>
+          {earlierCount > 0 && (
+            <>
+              <div class="earlier-bar">{earlierButton}</div>
+              {earlierPanel}
+            </>
+          )}
+          {renderSection(live)}
+        </>
+      )}
+
       {now !== null && (
         <>
-          <div class={`panel earlier ${open.has('earlier') ? 'open' : ''}`} id="panel-earlier" inert={!open.has('earlier')}>
-            <ul>{earlier.map(renderEntry)}</ul>
-          </div>
+          {!live && earlierPanel}
           <div class="now">
             <span aria-label={`Now, ${formatTime(now)}`}>{formatTime(now)}</span>
             <i aria-hidden="true" />
-            {earlierCount > 0 && (
-              <button
-                type="button"
-                class={open.has('earlier') ? 'open' : ''}
-                data-row
-                data-id="earlier"
-                aria-expanded={open.has('earlier')}
-                aria-controls="panel-earlier"
-                onClick={() => onToggle('earlier')}
-              >
-                {earlierCount} earlier
-                <Chevron />
-              </button>
-            )}
+            {!live && earlierButton}
           </div>
         </>
       )}
 
-      {upcoming.map((section) => (
-        <section key={section.part}>
-          <h2>{names[section.part]}</h2>
-          <ul>{section.entries.map(renderEntry)}</ul>
-        </section>
-      ))}
+      {later.map(renderSection)}
 
-      {upcoming.length === 0 && (
-        <p class="empty">{earlier.length ? 'Nothing else today.' : 'Nothing on this day.'}</p>
+      {later.length === 0 && (
+        <p class="empty">{earlier.length || live ? 'Nothing else today.' : 'Nothing on this day.'}</p>
       )}
 
       {preview && preview.items.length > 0 && (

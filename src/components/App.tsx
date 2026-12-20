@@ -180,7 +180,11 @@ function Days() {
       const line = main.current?.querySelector('.now');
       scrollToElement(line, 'start');
       const rows = [...(main.current?.querySelectorAll<HTMLElement>('section [data-row]') ?? [])];
-      rows.find((el) => !el.closest('[inert]'))?.focus({ preventScroll: true });
+      const visible = rows.filter((el) => !el.closest('[inert]'));
+      const after = line
+        ? visible.find((el) => Boolean(line.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING))
+        : undefined;
+      (after ?? visible[0])?.focus({ preventScroll: true });
     });
   };
 
