@@ -1,6 +1,9 @@
 ---
-/** An expired day link lands here: the app opens and says that day isn't available. */
+/**
+ * Every unknown address lands here, and the app decides what to show: a day link outside the
+ * built range opens today and says so; anything else gets the not-found screen.
+ */
 import Today from '../layouts/Today.astro';
 ---
 
-<Today hidden />
+<Today title="OneCal: page not found" hidden />

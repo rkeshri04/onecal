@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Home screen icons: the favicon's mark on an opaque ground, inside the maskable safe zone.
+       Export to public/icons/ (192, 512 and the 180 apple-touch-icon) after editing. -->
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#5b8ee6"/>
+    <stop offset=".55" stop-color="#ee8a8f"/>
+    <stop offset="1" stop-color="#f5a33b"/>
+  </linearGradient>
+  <rect width="64" height="64" fill="#101215"/>
+  <circle cx="32" cy="32" r="20" fill="url(#sky)"/>
+  <path d="M10 34.5h44" stroke="#101215" stroke-width="4.5"/>
+</svg>

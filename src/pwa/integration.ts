@@ -16,8 +16,10 @@ export const serviceWorker = (): AstroIntegration => ({
       const shell = [...PAGES, ...PUBLIC, ...assets.map((f) => `/_astro/${f}`)];
       const source = await readFile('src/pwa/sw.ts', 'utf8');
       const html = await Promise.all(['index.html', 'feeds.html'].map((f) => readFile(new URL(f, dir), 'utf8')));
+      // Public files keep their names when they change, so their contents count towards the version.
+      const files = await Promise.all(PUBLIC.map((path) => readFile(new URL(`.${path}`, dir), 'base64')));
       // Changes when the app does, not when only the events do.
-      const version = createHash('sha256').update([source, ...shell, ...html].join('\n')).digest('hex').slice(0, 12);
+      const version = createHash('sha256').update([source, ...shell, ...html, ...files].join('\n')).digest('hex').slice(0, 12);
       const { outputText } = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022 } });
       const header = `const VERSION = ${JSON.stringify(version)};\nconst SHELL = ${JSON.stringify(shell)};\n`;
       await writeFile(new URL('sw.js', dir), header + outputText);

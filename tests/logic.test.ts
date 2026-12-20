@@ -6,7 +6,7 @@ import quiet from '../src/fixtures/quiet.json' with { type: 'json' };
 import { clusterTitle, daySentence, likeName, quietSentence, slateNote } from '../src/lib/copy.ts';
 import { bucketByDay, shiftToToday } from '../src/lib/data.ts';
 import { dayKey, formatDuration } from '../src/lib/dates.ts';
-import { dayPath, parseDayPath } from '../src/lib/day-link.ts';
+import { dayPath, isAppPath, parseDayPath } from '../src/lib/day-link.ts';
 import { buildEventFile, type FixtureDay } from '../src/lib/fixtures.ts';
 import { rankDay } from '../src/lib/rank.ts';
 import { MARK_GAP, rulerMarks } from '../src/lib/ruler.ts';
@@ -120,6 +120,11 @@ test('a day link round-trips and rejects dates that do not exist', () => {
   assert.equal(dayKey(parseDayPath('/2027-03-14')!), '2027-03-14');
   assert.equal(dayKey(parseDayPath('/2027-03-14/')!), '2027-03-14');
   for (const path of ['/', '/feeds', '/2027-02-30', '/2027-13-01', '/2027-03-14/x']) assert.equal(parseDayPath(path), null, path);
+});
+
+test('only today and real dates are app pages', () => {
+  for (const path of ['/', '/index.html', '/2027-03-14']) assert.ok(isAppPath(path), path);
+  for (const path of ['/random', '/20226-12-20', '/2027-02-30', '/2027-03-14/x']) assert.ok(!isAppPath(path), path);
 });
 
 test('a quieter day still gets a sentence, and the games it leaves out are counted', () => {

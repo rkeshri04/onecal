@@ -1,7 +1,8 @@
 ---
 /** The adapter health dashboard, built from the last fetch. Times are UTC: a build has no reader's zone. */
-import '../styles/doc.css';
+// Base comes first: its tokens and reset must load before the styles that override them.
 import Base from '../layouts/Base.astro';
+import '../styles/doc.css';
 import { SOURCE_SUBJECTS } from '../lib/sources.ts';
 import { HEALTH_FILE, readJson } from '../pipeline/files.ts';
 import type { Health, SourceHealth } from '../pipeline/health.ts';

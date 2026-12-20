@@ -11,7 +11,7 @@ import {
   formatWeekdayLong,
   startOfDay,
 } from '../lib/dates.ts';
-import { dayPath } from '../lib/day-link.ts';
+import { dayPath, isAppPath } from '../lib/day-link.ts';
 import { readParams } from '../lib/params.ts';
 import { withScores } from '../lib/live.ts';
 import { toggled } from '../lib/prefs.ts';
@@ -29,6 +29,7 @@ import { useSwipe } from '../hooks/useSwipe.ts';
 import { DaySwitcher } from './DaySwitcher.tsx';
 import { SettingsGlyph } from './Glyph.tsx';
 import { CategoryMenu, EventMenu } from './Menus.tsx';
+import { NotFound } from './NotFound.tsx';
 import { Ruler } from './Ruler.tsx';
 import { Settings } from './Settings.tsx';
 import { ShareButton } from './ShareButton.tsx';
@@ -55,6 +56,10 @@ const showInAddressBar = (date: Date | null) => {
 type OpenSheet = { item: Ranked } | { category: Category } | 'settings' | null;
 
 export default function App() {
+  return isAppPath(location.pathname) ? <Days /> : <NotFound />;
+}
+
+function Days() {
   const [params] = useState(() => readParams(location));
   const [prefs, update] = usePrefs();
   const [sheet, setSheet] = useState<OpenSheet>(null);

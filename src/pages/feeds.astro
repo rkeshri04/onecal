@@ -1,7 +1,8 @@
 ---
 /** Every calendar feed and its address. */
-import '../styles/doc.css';
+// Base comes first: its tokens and reset must load before the styles that override them.
 import Base from '../layouts/Base.astro';
+import '../styles/doc.css';
 import { FEED_LIST } from '../lib/feed-list.ts';
 ---
 

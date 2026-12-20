@@ -10,3 +10,7 @@ export function parseDayPath(pathname: string): Date | null {
   const date = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
   return dayKey(date) === `${m[1]}-${m[2]}-${m[3]}` ? date : null;
 }
+
+/** Whether the app has something to show here: today, or a day link. */
+export const isAppPath = (pathname: string): boolean =>
+  pathname === '/' || pathname === '/index.html' || parseDayPath(pathname) !== null;

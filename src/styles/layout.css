@@ -209,6 +209,42 @@ main {
   visibility: hidden;
 }
 
+/* Unknown address. */
+.lost {
+  max-width: calc(var(--spine) + 600px + 2 * var(--margin));
+  padding: 20vh var(--margin) var(--margin) calc(var(--spine) + var(--margin));
+}
+
+.lost h1 {
+  color: var(--ink);
+  font: var(--sentence) var(--family);
+  text-wrap: balance;
+}
+
+.lost p {
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+.lost a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 28px;
+  padding: 0 20px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (min-width: 1024px) {
+  .lost {
+    margin-inline: auto;
+  }
+}
+
 /* Tablet portrait: one column, a wider ruler with hours and event marks. */
 @media (min-width: 600px) {
   :root {

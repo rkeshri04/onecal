@@ -1,10 +1,11 @@
 ---
 /** The app, at / and at every day link. */
+// Base comes first: its tokens and reset must load before the styles that override them.
+import Base from './Base.astro';
 import '../styles/timeline.css';
 import '../styles/layout.css';
 import '../styles/sheet.css';
 import App from '../components/App.tsx';
-import Base from './Base.astro';
 
 interface Props {
   title?: string;
